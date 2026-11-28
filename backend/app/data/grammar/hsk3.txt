@@ -1,0 +1,257 @@
+// Grammar exercises, HSK3.
+
+== 把字句
+F: 请___门关上。 | 把 | 被 | 比 | 从 | Please close the door.
+F: 他把我的蛋糕吃___。 | 了 | 过着 | 吗 | 很 | He ate up my cake. # A 把 sentence must say what happens to the object.
+F: 你把书放___桌子上吧。 | 在 | 从 | 比 | 被 | Put the book on the table.
+F: 别___手机忘在车里。 | 把 | 被 | 对 | 比 | Don't forget your phone in the car.
+O: I finished the homework. | 我/把/作业/做完了
+O: Please give me the menu. | 请/把/菜单/给我
+O: She hasn't washed the clothes yet. | 她/还没/把/衣服/洗干净
+S: Put the cup on the table. | 把杯子放在桌子上。 | 放杯子把在桌子上。 | 把杯子在桌子上放。
+S: I didn't lose the key. | 我没把钥匙丢了。 | 我把钥匙没丢了。 | 我把没钥匙丢了。 # Negation goes before 把.
+S: He opened the window. | 他把窗户打开了。 | 他把窗户打。 | 他打开把窗户了。
+
+== 被字句
+F: 我的自行车___人偷走了。 | 被 | 把 | 比 | 对 | My bike was stolen by someone.
+F: 蛋糕被弟弟吃___。 | 了 | 吗 | 很 | 的话 | The cake was eaten by my little brother.
+F: 他___老师批评了。 | 被 | 把 | 从 | 离 | He was criticised by the teacher.
+F: 幸好杯子没___打破。 | 被 | 把 | 比 | 对 | Luckily the cup didn't get broken.
+O: My phone was taken by him. | 我的手机/被/他/拿走了
+O: The window was blown open by the wind. | 窗户/被/风/吹开了
+O: The book has not been borrowed. | 那本书/没有/被人/借走
+S: The fish was eaten by the cat. | 鱼被猫吃了。 | 猫被鱼吃了。 | 鱼吃被猫了。
+S: I was woken up by the noise. | 我被声音吵醒了。 | 我把声音吵醒了。 | 我吵醒被声音了。
+S: He was not chosen. | 他没被选上。 | 他被没选上。 | 他选上被没了。
+
+== 虽然...但是... (转折)
+F: ___很累，但是他还在工作。 | 虽然 | 因为 | 如果 | 所以 | Although he's tired, he's still working.
+F: 虽然汉语很难，___我很喜欢学。 | 但是 | 所以 | 因为 | 如果 | Although Chinese is hard, I love learning it.
+F: 这个房子虽然很小，___很舒服。 | 可是 | 所以 | 因为 | 如果 | The house is small but comfortable.
+F: ___下着大雨，但是他们还是去跑步了。 | 虽然 | 只要 | 因为 | 不但 | Although it was pouring, they still went running.
+O: Although it's expensive, I like it. | 虽然很贵/但是/我很喜欢
+O: He is young, but he knows a lot. | 他/虽然年纪小/但是/知道的很多
+O: Although I'm busy, I will help you. | 虽然我很忙/但是/我会帮你
+S: Although the weather is bad, we're happy. | 虽然天气不好，但是我们很高兴。 | 虽然天气不好，所以我们很高兴。 | 因为天气不好，但是我们很高兴。
+S: She can speak Chinese but cannot write it. | 她虽然会说中文，但是不会写。 | 她虽然会说中文，所以不会写。 | 她会说虽然中文，不会但是写。
+S: The film is long, but interesting. | 电影虽然很长，不过很有意思。 | 电影虽然很长，所以很有意思。 | 电影很长虽然，很有意思不过了。
+
+== 越来越 (程度递增)
+F: 天气___热了。 | 越来越 | 一边 | 越很 | 又来又 | The weather is getting hotter and hotter.
+F: 他的中文越来越___。 | 好 | 很好 | 非常好 | 太好 | His Chinese is getting better and better. # No 很, 非常 or 太 after 越来越.
+F: 我越来越___这个城市了。 | 喜欢 | 很喜欢 | 喜欢很 | 不很 | I like this city more and more.
+F: 东西越来越贵___。 | 了 | 吗呢 | 过 | 着 | Things are getting more and more expensive.
+O: The days are getting longer. | 白天/越来越/长/了
+O: There are more and more cars on the road. | 路上的车/越来越/多/了
+O: Her Chinese is becoming more fluent. | 她的中文/越来越/流利
+S: I'm getting more and more tired. | 我越来越累了。 | 我越来越很累了。 | 我累越来越了。
+S: The child is getting taller. | 孩子越来越高了。 | 孩子越高来越了。 | 孩子高了越来越很。
+S: More and more people study Chinese. | 越来越多的人学中文。 | 人越来越学中文多。 | 越来越人多学中文的很。
+
+== 趋向补语 (上来/下去)
+level: HSK3
+en: verb + direction
+about: 来 (towards the speaker) and 去 (away) follow a verb, often with 上, 下, 进, 出, 回, 过 or 起: 走进来, 拿出去. A place goes before 来/去: 他走进教室来.
+ex: 请进来。(Please come in.)
+ex: 他跑上楼去了。(He ran upstairs.)
+ex: 把书拿出来。(Take your books out.)
+F: 我在楼上，你快上___吧。 | 来 | 去 | 了吗 | 着 | I'm upstairs; come on up.
+F: 他下楼___了，不在这儿。 | 去 | 来 | 得 | 着 | He's gone downstairs and isn't here.
+F: 外面很冷，快走进___吧。 | 来 | 过 | 着 | 得 | It's cold out there, come in. (said from inside)
+F: 老师让我们把书拿___。 | 出来 | 来出 | 出了过 | 得出 | The teacher asked us to take our books out.
+O: He walked into the classroom (away from me). | 他/走进/教室/去了
+O: Please bring the chair over here. | 请/把/椅子/搬过来
+O: She ran back home. | 她/跑回/家/去了
+S: Please come out. | 请出来。 | 请来出。 | 请出了来的。
+S: He went back to China (said outside China). | 他回中国去了。 | 他回去中国了过。 | 他去回中国了。 # The place sits between the verb and 去.
+S: Stand up, please. | 请站起来。 | 请起站来。 | 请站来起。
+
+== 可能补语 (看得懂/看不懂)
+level: HSK3
+en: can or cannot reach the result
+about: Put 得 or 不 between a verb and its result or direction to say whether the result is possible: 看得懂 (can understand by reading), 看不懂 (can't). Ask with both: 听得懂听不懂？
+ex: 你看得懂中文报纸吗？(Can you read Chinese newspapers?)
+ex: 声音太小，我听不清楚。(It's too quiet; I can't hear clearly.)
+ex: 东西太多，我吃不完。(There's too much; I can't finish it.)
+F: 老师说得太快，我听___懂。 | 不 | 没 | 别 | 过 | The teacher talks too fast for me to understand.
+F: 这么多菜，我们吃___完吗？ | 得 | 的 | 地 | 过 | With this many dishes, can we finish them?
+F: 黑板上的字太小，我看___清楚。 | 不 | 没 | 别 | 吗 | The writing is too small for me to see clearly.
+F: 今天的作业很少，半个小时做___完。 | 得 | 的 | 地 | 着 | There's little homework: it can be done in half an hour.
+O: I can't buy this book anywhere. | 这本书/哪儿都/买不到 | 哪儿都/买不到/这本书
+O: Can you understand what he is saying? | 你/听得懂/他说的话/吗
+O: The door is locked, we can't get in. | 门锁了/我们/进不去
+S: I can't remember his name. | 我想不起来他的名字。 | 我想起不来他的名字了过。 | 我不想起来得他的名字。
+S: This suitcase is too heavy for me to lift. | 这个箱子太重，我拿不起来。 | 这个箱子太重，我不拿起来得。 | 这个箱子太重，我拿起不来的了。
+S: Can you finish it today? | 你今天做得完吗？ | 你今天做完得吗？ | 你今天得做完不吗？
+
+== 时量补语 (学了三年)
+level: HSK3
+en: how long something goes on
+about: The length of time follows the verb: 我睡了八个小时. With an object, put the time before it: 我学了三年中文. A second 了 at the end means it is still going on: 我学了三年中文了.
+ex: 我昨天睡了八个小时。(I slept eight hours yesterday.)
+ex: 他看了两个小时电视。(He watched TV for two hours.)
+ex: 我在这儿住了五年了。(I've lived here for five years now.)
+F: 我等了你半个___。 | 小时 | 点钟 | 点 | 时候 | I waited half an hour for you.
+F: 她学了两___汉语。 | 年 | 年级 | 号 | 点 | She studied Chinese for two years.
+F: 我在北京住了三个___了。 | 月 | 月份号 | 点 | 时候 | I've now lived in Beijing for three months.
+F: 你每天运动___时间？ | 多长 | 几点 | 什么时候 | 多少岁 | How long do you exercise each day?
+O: I ran for forty minutes. | 我/跑了/四十分钟
+O: He has been studying Chinese for a year now. | 他/学了/一年/中文/了
+O: We chatted for a whole evening. | 我们/聊了/一个晚上
+S: I watched films for three hours. | 我看了三个小时电影。 | 我三个小时看了电影的。 | 我看了电影三个小时。 # The length of time goes after the verb, before the object.
+S: She waited for ten minutes. | 她等了十分钟。 | 她十分钟等了过。 | 她等十分钟了过的。
+S: They have been married for ten years. | 他们结婚十年了。 | 他们十年结婚了。 | 他们结十年婚过。
+
+== 是...的 (强调)
+level: HSK3
+en: shì … de — stressing the details of a past event
+about: When it is already known that something happened, 是 … 的 stresses when, where, how or who: 我是坐飞机来的. In the negative use 不是 … 的. 是 can be dropped in speech, 的 cannot.
+ex: 你是什么时候来的？(When did you come?)
+ex: 我是坐地铁来的。(I came by subway.)
+ex: 这本书不是在这儿买的。(This book wasn't bought here.)
+F: 你___怎么来的？ | 是 | 在 | 有 | 把 | How did you get here?
+F: 我是去年认识他___。 | 的 | 了 | 过 | 着 | It was last year that I met him.
+F: 这件衣服是在哪儿买___？ | 的 | 了 | 过 | 吗 | Where was this bought?
+F: 我___坐飞机来的，是坐火车来的。 | 不是 | 没是 | 别是 | 没有是 | I didn't come by plane; I came by train.
+O: I was born in Shanghai. | 我/是/在上海/出生的
+O: He came together with his mother. | 他/是/跟妈妈/一起来的
+O: When did you arrive? | 你/是/什么时候/到的
+S: We came here by taxi. | 我们是打车来的。 | 我们是打车来了的过。 | 我们打车是来了。
+S: This letter was written by my father. | 这封信是我爸爸写的。 | 这封信是我爸爸写了。 | 这封信我爸爸是写过的了。
+S: Where did you learn Chinese? | 你是在哪儿学的中文？ | 你是在哪儿学了中文的过？ | 你在哪儿是学中文了？
+
+== 一...就...
+level: HSK3
+en: as soon as
+about: 一 + verb 1 …, 就 + verb 2 means the second action follows immediately, or happens every time the first does. 就 goes before the second verb.
+ex: 我一到家就给你打电话。(I'll call as soon as I get home.)
+ex: 他一喝酒就脸红。(Whenever he drinks, he goes red.)
+F: 他___下课就回家。 | 一 | 才 | 再 | 又 | He goes home as soon as class ends.
+F: 我一看___明白了。 | 就 | 才 | 再 | 又是 | I understood the moment I looked.
+F: 天气一热，我___想吃冰淇淋。 | 就 | 才能 | 但 | 所以才 | Whenever it gets hot I want ice cream.
+F: 孩子一听见音乐就___起舞来。 | 跳 | 很 | 的 | 被 | The child starts dancing as soon as music plays.
+O: As soon as I lie down, I fall asleep. | 我/一躺下/就/睡着了
+O: She got nervous the moment she saw the teacher. | 她/一看见老师/就/紧张
+O: We'll leave as soon as the rain stops. | 雨一停/我们/就/走
+S: I get hungry as soon as I smell food. | 我一闻到饭香就饿了。 | 我就闻到饭香一饿了。 | 我闻一到饭香饿就了。
+S: He opens his phone as soon as he wakes up. | 他一醒就看手机。 | 他一醒看就手机。 | 他就醒一看手机。
+S: As soon as the bell rang, the students ran out. | 铃一响，学生们就跑出去了。 | 铃一响，就学生们跑出去了。 | 一铃响，学生们跑就出去了。
+
+== 除了...以外
+level: HSK3
+en: besides / except
+about: 除了 A (以外)，还 / 也 … adds to A ("besides A, also"). 除了 A (以外)，都 … excludes A ("everyone or everything except A").
+ex: 除了中文以外，我还会说法语。(Besides Chinese I also speak French.)
+ex: 除了他以外，大家都来了。(Everyone came except him.)
+F: 除了苹果，我___喜欢香蕉。 | 还 | 都 | 才 | 把 | Besides apples, I also like bananas.
+F: 除了小王，我们___去过长城。 | 都 | 还 | 再 | 又 | Except for Xiao Wang, we have all been to the Great Wall.
+F: ___星期天以外，商店每天都开门。 | 除了 | 因为 | 对于 | 虽然 | The shop opens every day except Sunday.
+F: 她除了工作，___要照顾孩子。 | 也 | 都 | 才 | 就是不 | Besides working, she also has to look after the children.
+O: Except for him, nobody knows. | 除了他以外/谁都/不知道
+O: Besides swimming, I also like running. | 除了游泳/我/还/喜欢跑步 | 我/除了游泳/还/喜欢跑步
+O: We all went except Mum. | 除了妈妈/我们/都/去了 | 我们/除了妈妈/都/去了
+S: Besides English, he also speaks Japanese. | 除了英语以外，他还会说日语。 | 除了英语以外，他都会说日语。 | 英语除了以外，他还会说日语。
+S: Everyone likes this dish except me. | 除了我以外，大家都喜欢这个菜。 | 除了我以外，大家还喜欢这个菜都。 | 我除了以外，大家喜欢都这个菜。
+S: Apart from being cheap, it's also convenient. | 除了便宜以外，也很方便。 | 除了便宜以外，都很方便。 | 便宜除了，方便很也以外。
+
+== 只要...就...
+level: HSK3
+en: as long as
+about: 只要 states a condition that is enough on its own; 就 introduces the result. Compare 只有…才…, where the condition is the only one that will do.
+ex: 只要你努力，就能学好。(As long as you work hard, you'll learn well.)
+ex: 只要有时间，我就去看你。(I'll visit you as long as I have time.)
+F: ___不下雨，我们就去公园。 | 只要 | 虽然 | 即使 | 因为 | As long as it doesn't rain, we'll go to the park.
+F: 只要多练习，你___能说得很流利。 | 就 | 才不 | 但是 | 所以 | As long as you practise a lot, you'll speak fluently.
+F: ___你喜欢就好。 | 只要 | 只是不 | 虽然 | 除了 | As long as you like it, that's fine.
+F: 只要给我打电话，我马上___来。 | 就 | 但 | 比 | 把 | Just call me and I'll come at once.
+O: As long as you are happy, I'm happy. | 只要你高兴/我/就/高兴
+O: As long as you have a ticket, you can enter. | 只要有票/就/可以进去
+O: Just keep going and you will succeed. | 只要坚持/你/就/会成功
+S: As long as it's not too expensive, I'll buy it. | 只要不太贵，我就买。 | 只要不太贵，就我买。 | 就不太贵，只要我买。
+S: As long as you ask, he will help. | 只要你问他，他就会帮忙。 | 你问他只要，他帮忙就会。 | 只要你问他，他帮忙会就。
+S: Provided there's internet, I can work. | 只要有网络，我就能工作。 | 虽然有网络，我就能工作。 | 只要有网络，我能就工作。
+
+== 又...又...
+level: HSK3
+en: both … and …
+about: 又 A 又 B joins two qualities or states that are true at once; both usually point the same way (both good or both bad). Do not add 很 after 又.
+ex: 这个菜又便宜又好吃。(This dish is cheap and tasty.)
+ex: 他又累又饿。(He is tired and hungry.)
+F: 房间又大___干净。 | 又 | 和 | 但 | 比 | The room is big and clean.
+F: 天气又热又___，真难受。 | 潮湿 | 很潮湿 | 非常 | 的潮 | It's hot and humid, very unpleasant. # No 很 after 又.
+F: 她___聪明又漂亮。 | 又 | 很 | 比 | 太 | She is clever and pretty.
+F: 孩子又哭又___。 | 闹 | 很闹 | 的 | 过 | The child is crying and making a fuss.
+O: This phone is both new and cheap. | 这个手机/又新/又便宜 | 这个手机/又便宜/又新
+O: He runs both fast and far. | 他/跑得/又快/又远 | 他/跑得/又远/又快
+O: I'm both happy and nervous. | 我/又高兴/又紧张 | 我/又紧张/又高兴
+S: The soup is hot and tasty. | 汤又热又好喝。 | 汤又很热又很好喝。 | 汤热又好喝又。
+S: Her room is small and messy. | 她的房间又小又乱。 | 她的房间又小和乱。 | 她的房间小又又乱。
+S: The apples are big and sweet. | 苹果又大又甜。 | 苹果又大但甜。 | 又苹果大又甜很。
+
+== 越...越...
+level: HSK3
+en: the more … the more …
+about: 越 A 越 B means B increases as A does: 越快越好. The two parts may have different subjects: 你越说，我越糊涂. No 很 after 越.
+ex: 越快越好。(The sooner the better.)
+ex: 中文我越学越喜欢。(The more I study Chinese, the more I like it.)
+F: 雨___下越大。 | 越 | 很 | 又 | 更加地很 | The rain is getting heavier.
+F: 越忙___容易忘事。 | 越 | 就是 | 很 | 但 | The busier you are, the easier it is to forget things.
+F: 他越说越___。 | 高兴 | 很高兴 | 非常高兴 | 太高兴 | The more he talked, the happier he got.
+F: 东西越便宜，买的人___多。 | 越 | 很 | 太 | 又很 | The cheaper it is, the more people buy it.
+O: The sooner the better. | 越/早/越/好
+O: The more you practise, the better you speak. | 你/越练习/说得/越好
+O: The more I think, the angrier I get. | 我/越想/越/生气
+S: The more I eat, the more I want. | 我越吃越想吃。 | 我越吃很想吃。 | 我吃越想越吃。
+S: The wind is blowing harder and harder. | 风越刮越大。 | 风越刮越很大。 | 风刮越大越。
+S: The bigger the house, the more expensive. | 房子越大越贵。 | 房子大越贵越。 | 房子越很大越很贵。
+
+== 连...都... (强调)
+level: HSK3
+en: even …
+about: 连 X 都 / 也 … stresses an extreme example: even X. 都 or 也 comes before the verb. The object moves in front of the verb: 他连饭都没吃.
+ex: 他连自己的名字都不会写。(He can't even write his own name.)
+ex: 这个问题连老师也不知道。(Even the teacher doesn't know this.)
+F: 他太忙了，___饭都没吃。 | 连 | 把 | 比 | 被 | He was so busy he didn't even eat.
+F: 这个字连小孩子___认识。 | 都 | 才 | 就是 | 被 | Even small children know this character.
+F: 我连一分钱___没有。 | 也 | 才 | 就 | 又 | I don't have even a penny.
+F: ___他自己都不相信。 | 连 | 从 | 离 | 把 | Even he himself doesn't believe it.
+O: He didn't even say goodbye. | 他/连/再见/都没说
+O: Even my grandma can use a smartphone. | 连/我奶奶/都/会用智能手机
+O: I haven't even had time to drink water. | 我/连喝水的时间/都/没有
+S: She didn't even look at me. | 她连看都没看我。 | 她连都看没看我。 | 她看连没都看我。
+S: Even a child can do it. | 连孩子都会做。 | 孩子连会做都。 | 连都孩子会做。
+S: I can't even remember his surname. | 我连他姓什么都忘了。 | 我连都他姓什么忘了。 | 我他姓什么连忘了都的。
+
+== 为了 / 因为
+level: HSK3
+en: for the sake of, or because of
+about: 为了 states a purpose (in order to) and usually opens the sentence. 因为 states a cause that already exists.
+ex: 为了身体健康，他每天跑步。(He runs daily to stay healthy.)
+ex: 因为身体不好，他没去上班。(He didn't go to work because he was unwell.)
+F: ___学好中文，我每天听广播。 | 为了 | 因为 | 虽然 | 所以 | I listen to the radio daily in order to learn Chinese well.
+F: ___下大雪，飞机晚点了。 | 因为 | 为了 | 只要 | 即使 | The flight was delayed because of heavy snow.
+F: 他___买房子，工作得很努力。 | 为了 | 因为所以 | 虽然 | 除了 | He works hard in order to buy a house.
+F: ___生病，她今天请假了。 | 因为 | 为了 | 只要 | 无论 | She is off today because she's ill.
+O: To save money, I cook at home. | 为了省钱/我/在家/做饭 | 我/为了省钱/在家/做饭
+O: He moved for the sake of his child. | 为了孩子/他/搬家了 | 他/为了孩子/搬家了
+O: I came here to see you. | 我/是为了看你/才来的
+S: In order to catch the train, we left early. | 为了赶火车，我们很早就出发了。 | 因为赶火车了为，我们很早就出发。 | 我们为了很早出发，赶火车就。
+S: The match was cancelled because of rain. | 因为下雨，比赛取消了。 | 为了下雨，比赛取消了。 | 下雨因为，取消比赛了为。
+S: To protect the environment, we should drive less. | 为了保护环境，我们应该少开车。 | 因为保护环境了，我们应该少开车过。 | 为了保护环境，我们少应该车开。
+
+== 还是 / 或者
+level: HSK3
+en: two kinds of "or"
+about: 还是 offers a choice in a question: 茶还是咖啡？ 或者 joins alternatives in a statement: 茶或者咖啡都可以. 还是 also appears after 不知道 and similar words, where a question is implied.
+ex: 你喝茶还是喝咖啡？(Will you have tea or coffee?)
+ex: 周末我看书或者看电影。(At weekends I read or watch films.)
+F: 你想今天去___明天去？ | 还是 | 或者 | 和 | 也 | Do you want to go today or tomorrow?
+F: 晚饭吃米饭___面条都可以。 | 或者 | 还是吗 | 但是 | 所以 | Rice or noodles are both fine for dinner.
+F: 我不知道他是中国人___日本人。 | 还是 | 或者 | 和 | 也 | I don't know whether he's Chinese or Japanese.
+F: 你可以坐地铁___打车去。 | 或者 | 还是吗 | 但是 | 因为 | You can go by subway or by taxi.
+O: Do you like cats or dogs? | 你/喜欢猫/还是/喜欢狗 | 你/喜欢狗/还是/喜欢猫
+O: In the evening I read or watch TV. | 晚上我/看书/或者/看电视 | 晚上我/看电视/或者/看书
+O: Will you pay by card or cash? | 你/刷卡/还是/付现金 | 你/付现金/还是/刷卡
+S: Is this yours or his? | 这是你的还是他的？ | 这是你的或者他的吗？ | 这是还是你的他的？
+S: Monday or Tuesday are both fine. | 星期一或者星期二都可以。 | 星期一还是星期二可以吗都。 | 星期一星期二或者都可以吗。
+S: Are we walking or driving? | 我们走路还是开车？ | 我们走路或者开车？ | 我们还是走路开车？

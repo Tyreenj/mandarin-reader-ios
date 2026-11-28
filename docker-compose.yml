@@ -1,0 +1,61 @@
+services:
+  web:
+    build: ./backend
+    container_name: mandarin-reader
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/db:/app/db
+      - ./data/dict_cache:/app/dict_cache
+      # Serves the app's screens at http://<server>:8000/preview/ for testing in a browser.
+      # Optional: remove this line if you don't want the preview.
+      - ./ios-app/www:/ios-app/www:ro
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-please-change-this-secret}
+      - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:7b}
+      # Natural voice server (the "tts" service below, or one on another machine).
+      - TTS_URL=${TTS_URL:-http://tts:8880}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # Optional: natural Mandarin voices on an NVIDIA GPU (needs the NVIDIA Container Toolkit).
+  #   docker compose --profile tts up -d --build
+  # Or put COMPOSE_PROFILES=tts in .env so a plain `docker compose up -d --build` includes it.
+  tts:
+    build: ./tts-server
+    container_name: mandarin-reader-tts
+    profiles: ["tts"]
+    environment:
+      - TTS_MODEL=${TTS_MODEL:-Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice}
+      - TTS_VOICE=${TTS_VOICE:-Serena}
+      # Seconds of silence before the model leaves the graphics card (0 = keep it loaded).
+      - TTS_IDLE_UNLOAD=${TTS_IDLE_UNLOAD:-300}
+    volumes:
+      - ./data/tts_models:/models
+    # The voice server has no login, so by default only this machine can reach it. To use it from
+    # another computer (e.g. testing on a laptop), set TTS_BIND=0.0.0.0 in .env - home network only.
+    ports:
+      - "${TTS_BIND:-127.0.0.1}:8880:8880"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # Optional: run Ollama in Docker too.
+  #   docker compose --profile ollama up -d --build
+  # and set OLLAMA_HOST=http://ollama:11434 in .env.
+  # Then pull a model once:  docker exec -it ollama ollama pull qwen2.5:7b
+  # (For NVIDIA GPUs, add a `deploy.resources.reservations.devices` block.)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    profiles: ["ollama"]
+    volumes:
+      - ./data/ollama:/root/.ollama
+    restart: unless-stopped

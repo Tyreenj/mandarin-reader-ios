@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Grammar — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container narrow">
+  <div class="page-head"><div><h1>Grammar</h1><p class="page-sub">Pick a pattern to study and practise</p></div></div>
+  <p class="section-desc" id="grammarTotal"></p>
+  <div class="segmented hidden" id="levelFilter" aria-label="Level"></div>
+  <div id="grammarGrid"></div>
+</div>
+
+</main>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let points = [], chosen = 'All';
+  try { chosen = localStorage.getItem('mr_grammar_level') || 'All'; } catch (e) {}
+
+  function draw() {
+    const levels = [...new Set(points.map((g) => g.level))];
+    if (!levels.includes(chosen)) chosen = 'All';
+    $('levelFilter').innerHTML = ['All', ...levels].map((l) =>
+      `<button type="button" data-level="${esc(l)}" class="${l === chosen ? 'active' : ''}">${esc(l)}</button>`).join('');
+    $('levelFilter').classList.toggle('hidden', levels.length < 2);
+    $('grammarGrid').innerHTML = levels.filter((l) => chosen === 'All' || l === chosen).map((level) => {
+      const here = points.filter((g) => g.level === level);
+      return `<h2 class="section-label">${esc(level)} · ${here.filter((g) => g.attempts).length} of ${here.length} practised</h2>
+      <div class="row-list">${here.map((g) => `
+        <a class="row-link" href="grammar-detail.html?id=${g.id}">
+          <div class="grow"><h3>${esc(g.title_zh)}</h3><div class="title-en">${esc(g.title_en)}</div></div>
+          ${g.best_score !== null ? `<span class="score">${Math.round(g.best_score * 100)}%</span>` : ''}
+          <span class="row-meta">${g.attempts ? `${g.attempts} round${g.attempts === 1 ? '' : 's'}`
+            : g.exercise_count ? `${g.exercise_count} exercises` : 'New'}</span>
+          <i class="ic ic-next"></i>
+        </a>`).join('')}</div>`;
+    }).join('');
+  }
+  $('levelFilter').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    chosen = b.dataset.level;
+    try { localStorage.setItem('mr_grammar_level', chosen); } catch (err) {}
+    draw();
+  });
+
+  function load() {
+    fetch('/api/grammar').then((r) => r.json()).then((list) => {
+      points = list;
+      const total = points.reduce((n, g) => n + (g.exercise_count || 0), 0);
+      $('grammarTotal').textContent = total ? `${points.length} patterns with ${total} exercises. They work offline once downloaded.` : '';
+      draw();
+    }).catch(() => {
+      $('grammarGrid').innerHTML = "<p class=\"empty\">Can't reach your server, and grammar hasn't been saved on this device yet.</p>";
+    });
+  }
+  load();
+  // Coming back from a practice round, show the new score.
+  window.addEventListener('pageshow', (e) => { if (e.persisted) load(); });
+})();
+</script>
+
+</body>
+</html>

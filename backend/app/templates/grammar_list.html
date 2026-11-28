@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Grammar — Mandarin Reader{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>Grammar Points</h1>
+  <div class="story-grid" id="grammarGrid"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+fetch('/api/grammar').then(r => r.json()).then(points => {
+  document.getElementById('grammarGrid').innerHTML = points.map(g => `
+    <a class="story-card" href="/grammar/${g.id}">
+      <span class="level-badge">${g.level}</span>
+      <h3>${g.title_zh}</h3>
+      <p class="title-en">${g.title_en}</p>
+      <div class="story-meta">
+        <span>${g.attempts} attempt(s)</span>
+        ${g.best_score !== null ? `<span class="score">${Math.round(g.best_score * 100)}%</span>` : ''}
+      </div>
+    </a>
+  `).join('');
+});
+</script>
+{% endblock %}

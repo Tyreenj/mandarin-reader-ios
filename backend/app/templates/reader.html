@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}Reading — Mandarin Reader{% endblock %}
+{% block content %}
+<div class="container reader-container">
+  <a href="/catalogue" class="back-link">&larr; Catalogue</a>
+  <h1 id="storyTitleZh"></h1>
+  <p id="storyTitleEn" class="title-en"></p>
+
+  <div class="reader-tabs">
+    <button class="tab-btn active" data-tab="read">Read</button>
+    <button class="tab-btn" data-tab="analysis">AI Analysis</button>
+    <button class="tab-btn" data-tab="quiz">Comprehension Quiz</button>
+  </div>
+
+  <div id="tab-read" class="tab-panel active">
+    <div id="storyText" class="story-text"></div>
+  </div>
+
+  <div id="tab-analysis" class="tab-panel">
+    <button id="loadAnalysisBtn">Analyze this story with AI</button>
+    <div id="analysisResult"></div>
+  </div>
+
+  <div id="tab-quiz" class="tab-panel">
+    <button id="loadQuizBtn">Generate comprehension quiz</button>
+    <div id="quizArea"></div>
+  </div>
+</div>
+
+<div id="tooltip" class="tooltip hidden"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+const storyId = {{ story_id }};
+let currentQuiz = null;
+
+// --- Tabs ---
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// --- Load story + render with hover spans ---
+const tooltip = document.getElementById('tooltip');
+
+fetch(`/api/stories/${storyId}`).then(r => r.json()).then(data => {
+  document.getElementById('storyTitleZh').textContent = data.title_zh;
+  document.getElementById('storyTitleEn').textContent = data.title_en || '';
+  const container = document.getElementById('storyText');
+  data.segmented.forEach(tok => {
+    if (tok.punct) {
+      container.appendChild(document.createTextNode(tok.word));
+    } else {
+      const span = document.createElement('span');
+      span.className = 'word';
+      span.textContent = tok.word;
+      span.dataset.word = tok.word;
+      span.dataset.pinyin = tok.pinyin;
+      span.dataset.def = (tok.definitions || []).join('; ');
+      span.dataset.sentence = tok.sentence || '';
+      container.appendChild(span);
+    }
+  });
+  // Resume where left off
+  if (data.scroll_position && data.scroll_position > 0.01) {
+    requestAnimationFrame(() => {
+      const target = data.scroll_position * (document.body.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: Math.max(0, target), behavior: 'auto' });
+    });
+  }
+});
+
+// Save reading position (debounced), as a fraction of total page scroll
+let scrollSaveTimer = null;
+window.addEventListener('scroll', () => {
+  clearTimeout(scrollSaveTimer);
+  scrollSaveTimer = setTimeout(() => {
+    const maxScroll = document.body.scrollHeight - window.innerHeight;
+    const fraction = maxScroll > 0 ? Math.min(1, window.scrollY / maxScroll) : 0;
+    fetch(`/api/stories/${storyId}/scroll`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ fraction })
+    }).catch(() => {});
+  }, 800);
+});
+
+let hideTimer = null;
+function cancelHide() { if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; } }
+function scheduleHide() { cancelHide(); hideTimer = setTimeout(() => tooltip.classList.add('hidden'), 300); }
+
+function showTooltipFor(el) {
+  cancelHide();
+  const { word, pinyin, def, sentence } = el.dataset;
+  const defHtml = def
+    ? `<span class="tooltip-def-text">${def}</span> <button class="ask-ai-btn" data-word="${word}">Ask AI for definition</button>`
+    : `<span class="tooltip-def-text"><em>no dictionary entry</em></span><br><button class="ask-ai-btn" data-word="${word}">Ask AI for definition</button>`;
+  const sentenceHtml = sentence ? `<div class="tooltip-sentence">${sentence}</div>` : '';
+  tooltip.innerHTML = `<strong>${word}</strong> <span class="py">${pinyin}</span><br>${defHtml}${sentenceHtml}
+    <div class="tooltip-actions">
+      <button class="know-btn" data-grade="know">I know this</button>
+      <button class="learn-btn" data-grade="learn">Still learning</button>
+    </div>`;
+  const rect = el.getBoundingClientRect();
+  const tooltipWidth = 260;
+  let left = rect.left + window.scrollX;
+  left = Math.min(left, window.scrollX + window.innerWidth - tooltipWidth - 12);
+  left = Math.max(left, window.scrollX + 8);
+  tooltip.style.left = left + 'px';
+  tooltip.style.top = (rect.bottom + window.scrollY + 6) + 'px';
+  tooltip.classList.remove('hidden');
+  tooltip.dataset.word = word; tooltip.dataset.pinyin = pinyin; tooltip.dataset.def = def;
+  tooltip.dataset.sentence = sentence || '';
+}
+
+// Desktop hover
+document.getElementById('storyText').addEventListener('mouseover', (e) => {
+  if (!e.target.classList.contains('word')) return;
+  showTooltipFor(e.target);
+});
+document.getElementById('storyText').addEventListener('mouseout', (e) => {
+  if (e.target.classList.contains('word')) scheduleHide();
+});
+tooltip.addEventListener('mouseenter', cancelHide);
+tooltip.addEventListener('mouseleave', scheduleHide);
+
+// Tap-to-toggle (mobile / touch, and also works fine on desktop click)
+document.getElementById('storyText').addEventListener('click', (e) => {
+  if (!e.target.classList.contains('word')) return;
+  const isSameWordOpen = !tooltip.classList.contains('hidden') && tooltip.dataset.word === e.target.dataset.word;
+  if (isSameWordOpen) {
+    cancelHide();
+    tooltip.classList.add('hidden');
+    return;
+  }
+  showTooltipFor(e.target);
+});
+
+// Tapping/clicking anywhere else closes the tooltip
+document.addEventListener('click', (e) => {
+  if (tooltip.classList.contains('hidden')) return;
+  if (tooltip.contains(e.target)) return;
+  if (e.target.classList.contains('word')) return;
+  cancelHide();
+  tooltip.classList.add('hidden');
+});
+
+tooltip.addEventListener('click', async (e) => {
+  if (e.target.classList.contains('ask-ai-btn')) {
+    const word = e.target.dataset.word;
+    const sentence = tooltip.dataset.sentence || '';
+    const originalLabel = e.target.textContent;
+    e.target.textContent = 'Asking AI...';
+    e.target.disabled = true;
+    try {
+      const res = await fetch('/api/words/define', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({word, context: sentence})
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        e.target.textContent = originalLabel;
+        e.target.disabled = false;
+        alert(err.detail || 'Could not get an AI definition.');
+        return;
+      }
+      const data = await res.json();
+      const newDef = (data.definitions || []).join('; ');
+      tooltip.dataset.pinyin = data.pinyin || tooltip.dataset.pinyin;
+      tooltip.dataset.def = newDef;
+      const pySpan = tooltip.querySelector('.py');
+      if (pySpan) pySpan.textContent = tooltip.dataset.pinyin;
+      const defSpan = tooltip.querySelector('.tooltip-def-text');
+      if (defSpan) defSpan.innerHTML = newDef || 'No definition found.';
+      e.target.remove();
+    } catch (err) {
+      e.target.textContent = originalLabel;
+      e.target.disabled = false;
+    }
+    return;
+  }
+  const grade = e.target.dataset.grade;
+  if (!grade) return;
+  const { word, pinyin, def, sentence } = tooltip.dataset;
+  if (grade === 'know') {
+    await fetch('/api/words/mark-known', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({hanzi: word, pinyin, definition: def, sentence, grade: 5})
+    });
+  } else {
+    await fetch('/api/words/review', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({hanzi: word, pinyin, definition: def, sentence, grade: 2})
+    });
+  }
+  tooltip.classList.add('hidden');
+});
+
+// --- AI Analysis ---
+document.getElementById('loadAnalysisBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('loadAnalysisBtn');
+  btn.textContent = 'Analyzing... (this can take a minute on CPU)';
+  btn.disabled = true;
+  const res = await fetch(`/api/stories/${storyId}/analyze`, {method: 'POST'});
+  const box = document.getElementById('analysisResult');
+  if (!res.ok) {
+    const err = await res.json();
+    box.innerHTML = `<p class="error">${err.detail}</p>`;
+    btn.textContent = 'Analyze this story with AI'; btn.disabled = false;
+    return;
+  }
+  const data = await res.json();
+  box.innerHTML = `
+    <h3>Summary</h3><p>${data.summary_en}</p>
+    <h3>Estimated level</h3><p>${data.estimated_hsk_level}</p>
+    <h3>Key vocabulary</h3>
+    <ul>${(data.key_vocabulary || []).map(v => `<li><strong>${v.word}</strong> ${v.pinyin} — ${v.meaning_en}</li>`).join('')}</ul>
+    <h3>Key grammar points</h3>
+    <ul>${(data.key_grammar_points || []).map(g => `<li><strong>${g.pattern}</strong> — ${g.explanation_en}</li>`).join('')}</ul>
+  `;
+  btn.style.display = 'none';
+});
+
+// --- Comprehension quiz ---
+document.getElementById('loadQuizBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('loadQuizBtn');
+  btn.textContent = 'Generating quiz...';
+  btn.disabled = true;
+  const res = await fetch(`/api/quiz/${storyId}/generate`, {method: 'POST'});
+  const area = document.getElementById('quizArea');
+  if (!res.ok) {
+    const err = await res.json();
+    area.innerHTML = `<p class="error">${err.detail}</p>`;
+    btn.textContent = 'Generate comprehension quiz'; btn.disabled = false;
+    return;
+  }
+  currentQuiz = await res.json();
+  area.innerHTML = currentQuiz.questions.map((q, i) => `
+    <div class="quiz-q">
+      <p><strong>Q${i+1}.</strong> ${q.question}</p>
+      ${q.type === 'multiple_choice'
+        ? q.options.map((opt, oi) => `
+            <label class="quiz-option"><input type="radio" name="q${i}" value="${oi}"> ${opt}</label>
+          `).join('')
+        : `<textarea name="q${i}" rows="2"></textarea>`}
+    </div>
+  `).join('') + '<button id="submitQuizBtn">Submit answers</button><div id="quizResults"></div>';
+  btn.style.display = 'none';
+
+  document.getElementById('submitQuizBtn').addEventListener('click', async () => {
+    const answers = currentQuiz.questions.map((q, i) => {
+      const el = document.querySelector(`[name="q${i}"]:checked`) || document.querySelector(`[name="q${i}"]`);
+      const val = el ? el.value : '';
+      return {question_index: i, answer: val};
+    });
+    const subBtn = document.getElementById('submitQuizBtn');
+    subBtn.textContent = 'Grading...'; subBtn.disabled = true;
+    const res2 = await fetch(`/api/quiz/${storyId}/submit`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({quiz: currentQuiz, answers})
+    });
+    const result = await res2.json();
+    document.getElementById('quizResults').innerHTML = `
+      <h3>Score: ${Math.round(result.overall_score * 100)}%</h3>
+      ${result.results.map(r => `
+        <p class="${r.correct ? 'correct' : 'incorrect'}">Q${r.question_index+1}: ${r.correct ? '✓' : '✗'} ${r.feedback}</p>
+      `).join('')}
+    `;
+  });
+});
+</script>
+{% endblock %}

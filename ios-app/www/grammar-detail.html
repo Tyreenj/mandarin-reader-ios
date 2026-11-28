@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Grammar practice — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container narrow">
+  <a href="grammar.html" class="back-link"><i class="ic ic-back"></i>Grammar</a>
+  <div id="grammarDetail" class="card"></div>
+  <section id="practice" class="gx-practice"></section>
+  <section id="aiArea" class="hidden">
+    <h2 class="section-label">More practice</h2>
+    <p class="section-desc">Your AI can write fresh typed exercises and mark your answers. It needs the server, and can make mistakes.</p>
+    <button type="button" id="loadExercisesBtn">Write new ones with AI</button>
+    <div id="exerciseArea"></div>
+  </section>
+</div>
+
+</main>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+<script src="js/grammar.js"></script>
+
+</body>
+</html>

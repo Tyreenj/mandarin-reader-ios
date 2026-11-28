@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Grammar practice — Mandarin Reader{% endblock %}
+{% block content %}
+<div class="container">
+  <a href="/grammar" class="back-link">&larr; Grammar</a>
+  <div id="grammarDetail"></div>
+  <button id="loadExercisesBtn">Generate practice exercises</button>
+  <div id="exerciseArea"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const grammarId = {{ grammar_id }};
+let currentExercises = null;
+
+fetch(`/api/grammar/${grammarId}`).then(r => r.json()).then(g => {
+  document.getElementById('grammarDetail').innerHTML = `
+    <span class="level-badge">${g.level}</span>
+    <h1>${g.title_zh}</h1>
+    <p class="title-en">${g.title_en}</p>
+    <p>${g.explanation}</p>
+    <h3>Examples</h3>
+    <ul>${g.example_sentences.map(s => `<li>${s}</li>`).join('')}</ul>
+  `;
+});
+
+document.getElementById('loadExercisesBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('loadExercisesBtn');
+  btn.textContent = 'Generating...'; btn.disabled = true;
+  const res = await fetch(`/api/grammar/${grammarId}/generate`, {method: 'POST'});
+  const area = document.getElementById('exerciseArea');
+  if (!res.ok) {
+    const err = await res.json();
+    area.innerHTML = `<p class="error">${err.detail}</p>`;
+    btn.textContent = 'Generate practice exercises'; btn.disabled = false;
+    return;
+  }
+  const data = await res.json();
+  currentExercises = data.exercises;
+  area.innerHTML = currentExercises.map((ex, i) => `
+    <div class="quiz-q">
+      <p><strong>${i+1}.</strong> ${ex.prompt_zh || ex.prompt_en}</p>
+      ${ex.hint_en ? `<p class="hint">${ex.hint_en}</p>` : ''}
+      <input type="text" name="ex${i}" placeholder="Your answer">
+    </div>
+  `).join('') + '<button id="submitExBtn">Submit answers</button><div id="exResults"></div>';
+  btn.style.display = 'none';
+
+  document.getElementById('submitExBtn').addEventListener('click', async () => {
+    const answers = currentExercises.map((ex, i) => ({
+      exercise_index: i, answer: document.querySelector(`[name="ex${i}"]`).value
+    }));
+    const subBtn = document.getElementById('submitExBtn');
+    subBtn.textContent = 'Grading...'; subBtn.disabled = true;
+    const res2 = await fetch(`/api/grammar/${grammarId}/submit`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({exercises: currentExercises, answers})
+    });
+    const result = await res2.json();
+    document.getElementById('exResults').innerHTML = `
+      <h3>Score: ${Math.round(result.overall_score * 100)}%</h3>
+      ${result.results.map(r => `
+        <p class="${r.correct ? 'correct' : 'incorrect'}">${r.correct ? '✓' : '✗'} ${r.feedback}
+        ${r.corrected_answer ? `<br><em>Suggested: ${r.corrected_answer}</em>` : ''}</p>
+      `).join('')}
+    `;
+  });
+});
+</script>
+{% endblock %}

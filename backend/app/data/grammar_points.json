@@ -1,0 +1,58 @@
+[
+  {
+    "title_zh": "了 (完成)",
+    "title_en": "le — completed action",
+    "level": "HSK1",
+    "explanation": "Placing 了 after a verb marks that the action has been completed, usually in the past. It answers 'did X happen' rather than describing an ongoing state.",
+    "example_sentences": ["我吃了早饭。", "他去了北京。", "她买了三本书。"]
+  },
+  {
+    "title_zh": "在 + V (进行)",
+    "title_en": "zài + verb — ongoing action",
+    "level": "HSK1",
+    "explanation": "在 placed before a verb shows that an action is currently in progress, similar to '-ing' in English.",
+    "example_sentences": ["我在看电视。", "他在做作业。", "妈妈在做饭。"]
+  },
+  {
+    "title_zh": "比 (比较)",
+    "title_en": "bǐ — comparison",
+    "level": "HSK2",
+    "explanation": "A 比 B + adjective compares two things, meaning 'A is more [adjective] than B'.",
+    "example_sentences": ["今天比昨天热。", "这个手机比那个贵。", "他比我高一点。"]
+  },
+  {
+    "title_zh": "把字句",
+    "title_en": "bǎ construction",
+    "level": "HSK3",
+    "explanation": "The 把 construction moves the object before the verb to emphasize what happens to it: Subject + 把 + Object + Verb + (Result/Complement). Common when describing disposing of, moving, or changing something.",
+    "example_sentences": ["请把门关上。", "我把作业写完了。", "他把杯子打破了。"]
+  },
+  {
+    "title_zh": "被字句",
+    "title_en": "bèi construction — passive voice",
+    "level": "HSK3",
+    "explanation": "被 marks the passive voice: Object + 被 + (Subject) + Verb, meaning the object is on the receiving end of the action.",
+    "example_sentences": ["杯子被他打破了。", "这本书被借走了。", "我的钱包被偷了。"]
+  },
+  {
+    "title_zh": "虽然...但是... (转折)",
+    "title_en": "suīrán...dànshì... — although...but...",
+    "level": "HSK3",
+    "explanation": "This paired conjunction expresses contrast: 虽然 introduces a concession and 但是 introduces the contrasting result, similar to 'although...still...' in English.",
+    "example_sentences": ["虽然下雨了,但是我们还是出门了。", "他虽然很忙,但是每天都锻炼。"]
+  },
+  {
+    "title_zh": "越来越 (程度递增)",
+    "title_en": "yuè lái yuè — more and more",
+    "level": "HSK3",
+    "explanation": "越来越 + adjective/verb describes something that is increasingly changing over time, equivalent to 'more and more' or 'increasingly'.",
+    "example_sentences": ["天气越来越冷了。", "他的中文越来越好。", "这个城市越来越热闹。"]
+  },
+  {
+    "title_zh": "不但...而且... (递进)",
+    "title_en": "bùdàn...érqiě... — not only...but also...",
+    "level": "HSK4",
+    "explanation": "This paired conjunction adds emphasis by introducing an additional, often stronger, point after the first: 'not only X, but also Y'.",
+    "example_sentences": ["她不但聪明,而且很努力。", "这家餐厅不但便宜,而且好吃。"]
+  }
+]

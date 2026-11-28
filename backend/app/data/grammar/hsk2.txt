@@ -1,0 +1,278 @@
+// Grammar exercises, HSK2.
+
+== 比 (比较)
+F: 哥哥___我高。 | 比 | 跟 | 像是 | 很 | My older brother is taller than me.
+F: 今天比昨天___冷。 | 更 | 很 | 太 | 非常 | Today is even colder than yesterday. # 很, 太 and 非常 cannot be used in a 比 sentence.
+F: 他比我大三___。 | 岁 | 个年 | 很 | 点钟 | He is three years older than me.
+F: 这个比那个贵___。 | 得多 | 很多得 | 非常 | 太 | This one is much more expensive than that one.
+O: Beijing is bigger than my hometown. | 北京/比/我的家乡/大
+O: She runs faster than me. | 她/比我/跑得/快 | 她/跑得/比我/快
+O: This book is a little cheaper than that one. | 这本书/比/那本/便宜/一点儿
+S: He is much taller than me. | 他比我高很多。 | 他比我很高。 | 他高比我很多。 # The amount goes after the adjective.
+S: Today is hotter than yesterday. | 今天比昨天热。 | 今天热比昨天。 | 今天比昨天很热。
+S: My room is not bigger than yours. | 我的房间不比你的大。 | 我的房间比不你的大。 | 我的房间比你的不大很。
+
+== 过 (经历)
+level: HSK2
+en: guo — past experience
+about: Verb + 过 says something has been experienced at some time before now. The negative is 没(有) + verb + 过. Compare 了, which reports a particular completed event.
+ex: 我去过中国。(I have been to China.)
+ex: 你吃过饺子吗？(Have you ever eaten dumplings?)
+ex: 我没看过那个电影。(I haven't seen that film.)
+F: 我去___两次北京。 | 过 | 着 | 吗 | 的 | I have been to Beijing twice.
+F: 他___学过法语。 | 没 | 不 | 别 | 吗 | He has never studied French. # Experience is denied with 没.
+F: 你见___熊猫吗？ | 过 | 着 | 在 | 的 | Have you ever seen a panda?
+F: 我以前来___这里。 | 过 | 着 | 吗 | 呢 | I have been here before.
+O: I have never drunk Chinese liquor. | 我/没/喝过/白酒
+O: Have you read this book? | 你/看过/这本书/吗
+O: She has visited Japan three times. | 她/去过/三次/日本 | 她/去过/日本/三次
+S: I have not met him. | 我没见过他。 | 我不见过他。 | 我没见他过了。
+S: We have eaten Sichuan food. | 我们吃过四川菜。 | 我们过吃四川菜。 | 我们吃四川菜过。
+S: Has he ever been to Shanghai? | 他去过上海吗？ | 他过去上海吗？ | 他去上海过吗？
+
+== 着 (持续)
+level: HSK2
+en: zhe — a continuing state
+about: Verb + 着 describes a state that continues (a door standing open, someone wearing something), or an action that accompanies another: 笑着说. The negative is 没 … 着.
+ex: 门开着。(The door is open.)
+ex: 她穿着一件红衣服。(She is wearing red.)
+ex: 他笑着说话。(He speaks with a smile.)
+F: 窗户开___呢。 | 着 | 过 | 吗 | 得 | The window is open.
+F: 她戴___一副眼镜。 | 着 | 过 | 得 | 吗 | She is wearing glasses.
+F: 老师站___上课。 | 着 | 过 | 得 | 地 | The teacher teaches standing up.
+F: 墙上挂___一张画。 | 着 | 过 | 得 | 吗 | A picture is hanging on the wall.
+O: The light is on. | 灯/开着/呢
+O: He is holding a book. | 他/拿着/一本书
+O: She listens to music while lying down. | 她/躺着/听/音乐
+S: The door isn't open. | 门没开着。 | 门不开着。 | 门开没着。
+S: A book is lying on the table. | 桌子上放着一本书。 | 桌子上着放一本书。 | 桌子上放一本书着。
+S: The children walk home singing. | 孩子们唱着歌回家。 | 孩子们唱歌着回家。 | 孩子们回家唱歌着了。
+
+== 快要...了 (即将)
+level: HSK2
+en: kuài yào … le — about to happen
+about: 要 / 快要 / 快 / 就要 + verb + 了 says something will happen soon. When a specific time is mentioned, use 就要 … 了, not 快要.
+ex: 快要下雨了。(It's about to rain.)
+ex: 火车快开了。(The train is about to leave.)
+ex: 我们明天就要考试了。(We have the exam tomorrow.)
+F: 快要下雪___。 | 了 | 过 | 着 | 吗 | It's about to snow.
+F: 电影___开始了。 | 快要 | 已经过 | 没 | 刚过 | The film is about to start.
+F: 他下个星期___回国了。 | 就要 | 快要 | 快 | 刚才 | He's going home next week. # With a stated time use 就要.
+F: 我___毕业了。 | 快要 | 没有 | 不是 | 过 | I'm about to graduate.
+O: The bus is almost here. | 公共汽车/快/来/了
+O: It will soon be my birthday. | 快要/到/我的生日/了 | 我的生日/快要/到/了
+O: She is leaving tomorrow. | 她/明天/就要/走/了 | 明天/她/就要/走/了
+S: It's almost twelve o'clock. | 快十二点了。 | 快十二点过。 | 十二点快要。
+S: The shop closes in five minutes. | 商店五分钟后就要关门了。 | 商店五分钟后快要关门了。 | 商店就要五分钟后关门过。
+S: We are about to eat. | 我们快要吃饭了。 | 我们吃饭快要。 | 我们快要了吃饭。
+
+== 因为...所以...
+level: HSK2
+en: because … so …
+about: 因为 gives the reason and 所以 the result. Chinese often uses both in one sentence, although either may be left out. 但是 cannot replace 所以.
+ex: 因为下雨，所以我们没去公园。(It rained, so we didn't go to the park.)
+ex: 我迟到是因为堵车。(I'm late because of the traffic.)
+F: ___他病了，所以没来上课。 | 因为 | 虽然 | 如果 | 但是 | He didn't come to class because he was ill.
+F: 因为天气太热，___我不想出门。 | 所以 | 但是 | 虽然 | 如果 | It's too hot, so I don't want to go out.
+F: 我喜欢她，___她很善良。 | 因为 | 所以 | 虽然 | 如果 | I like her because she is kind.
+F: 他今天没吃早饭，___现在很饿。 | 所以 | 因为 | 虽然 | 如果 | He skipped breakfast, so he's hungry now.
+O: Because I was busy, I didn't call you. | 因为/我很忙/所以/没给你打电话
+O: The shop is closed because it's a holiday. | 商店关门了/是/因为/今天放假
+O: Why are you studying Chinese? | 你/为什么/学/中文
+S: Because he likes China, he studies Chinese. | 因为他喜欢中国，所以学中文。 | 所以他喜欢中国，因为学中文。 | 因为他喜欢中国，但是学中文。
+S: The road is wet because it rained. | 路很湿，因为下雨了。 | 路很湿，所以下雨了。 | 路很湿，虽然下雨了吗。
+S: I was tired, so I went to bed early. | 我很累，所以很早就睡了。 | 我很累，因为很早就睡了。 | 我所以很累，很早就睡了因为。
+
+== 从...到... / 离
+level: HSK2
+en: from … to …, and distance with lí
+about: 从 A 到 B describes movement or a span of time. 离 describes the distance between two places: A 离 B 很远 / 很近.
+ex: 从我家到学校要十分钟。(It takes ten minutes from home to school.)
+ex: 我家离公司很远。(My home is far from the office.)
+ex: 我从九点到五点上班。(I work from nine to five.)
+F: 学校___我家很近。 | 离 | 从 | 到 | 在 | The school is close to my home.
+F: ___北京到上海坐高铁要几个小时？ | 从 | 离 | 在 | 给 | How many hours is it from Beijing to Shanghai by fast train?
+F: 我们从星期一___星期五上课。 | 到 | 离 | 在 | 给 | We have class Monday to Friday.
+F: 机场离这儿___吗？ | 远 | 从 | 到 | 走 | Is the airport far from here?
+O: My home is not far from the station. | 我家/离/车站/不远
+O: He works from morning to night. | 他/从早上/到晚上/工作 | 从早上/到晚上/他/工作
+O: How far is it from here to the bank? | 从这儿/到银行/有/多远
+S: The park is very near my school. | 公园离我的学校很近。 | 公园从我的学校很近。 | 公园很近离我的学校。
+S: I walked from home to the shop. | 我从家走到商店。 | 我离家走到商店。 | 我走从家商店到。
+S: The film runs from two to four. | 电影从两点到四点。 | 电影离两点到四点。 | 电影两点从到四点。
+
+== 得 (状态补语)
+level: HSK2
+en: verb + de + how
+about: To say how well or in what way something is done, use verb + 得 + description: 他跑得很快. If the verb has an object, repeat the verb: 他说汉语说得很好. Negate the description, not the verb: 跑得不快.
+ex: 他跑得很快。(He runs fast.)
+ex: 你汉语说得很好。(You speak Chinese well.)
+ex: 她唱得不好。(She doesn't sing well.)
+F: 他每天起___很早。 | 得 | 了 | 过 | 着 | He gets up very early every day.
+F: 她唱歌___得很好听。 | 唱 | 歌 | 说 | 是 | She sings beautifully. # With an object, the verb is repeated before 得.
+F: 我写得___快。 | 不 | 没 | 别 | 吗 | I don't write fast.
+F: 你昨天睡得___？ | 好吗 | 很吗 | 了好 | 好得 | Did you sleep well last night?
+O: He cooks very well. | 他/做饭/做得/很好
+O: The child eats very slowly. | 孩子/吃得/很慢
+O: She speaks English fluently. | 她/英语/说得/很流利
+S: He plays football well. | 他足球踢得很好。 | 他踢足球得很好。 | 他踢得足球很好。
+S: I didn't dance well. | 我跳得不好。 | 我不跳得好。 | 我跳不得很好。
+S: You walk too fast. | 你走得太快了。 | 你走太快得了。 | 你得走太快了吗。
+
+== 一边...一边...
+level: HSK2
+en: doing two things at once
+about: 一边 A 一边 B says the same person does two actions at the same time. Each 一边 goes directly before its verb. It is not used for states or adjectives (use 又…又… for those).
+ex: 我喜欢一边听音乐一边做饭。(I like to cook while listening to music.)
+ex: 他一边走一边打电话。(He talks on the phone while walking.)
+F: 她一边看电视，___吃饭。 | 一边 | 一起 | 一直 | 一下 | She eats while watching TV.
+F: 别___开车一边看手机。 | 一边 | 一样 | 一起 | 一些 | Don't look at your phone while driving.
+F: 他一边工作一边___。 | 学习 | 很忙 | 高兴极了 | 的人 | He studies while he works.
+F: 这个菜___便宜又好吃。 | 又 | 一边 | 一起 | 一直 | This dish is both cheap and tasty. # Use 又…又… for qualities.
+O: We chat while we walk. | 我们/一边走/一边聊天 | 我们/一边聊天/一边走
+O: He likes to read while drinking coffee. | 他/喜欢/一边喝咖啡/一边看书 | 他/喜欢/一边看书/一边喝咖啡
+O: Grandma sings while cooking. | 奶奶/一边做饭/一边唱歌 | 奶奶/一边唱歌/一边做饭
+S: She does homework while listening to music. | 她一边做作业一边听音乐。 | 她做作业一边听音乐一边。 | 一边她做作业，一边音乐听。
+S: He is both tall and thin. | 他又高又瘦。 | 他一边高一边瘦。 | 他又高一边瘦。
+S: I eat while watching films. | 我一边吃东西一边看电影。 | 我吃一边东西，看一边电影。 | 我一边东西吃一边电影看了。
+
+== 没有...那么 (比较否定)
+level: HSK2
+en: not as … as
+about: A 没有 B (那么/这么) + adjective means A is not as … as B. It is the most natural way to say "less" in everyday speech.
+ex: 我没有他高。(I'm not as tall as him.)
+ex: 今天没有昨天那么热。(Today isn't as hot as yesterday.)
+F: 我的中文___你那么好。 | 没有 | 不有 | 别 | 没是 | My Chinese isn't as good as yours.
+F: 这个房间没有那个___大。 | 那么 | 很 | 非常 | 太 | This room isn't as big as that one.
+F: 坐汽车没有坐地铁___快。 | 那么 | 更 | 很 | 比 | Taking the car isn't as fast as the subway.
+F: 他跑得___我快。 | 没有 | 不有 | 别 | 没是 | He doesn't run as fast as me.
+O: Winter here isn't as cold as in Beijing. | 这里的冬天/没有/北京/那么冷
+O: I'm not as busy as you. | 我/没有/你/那么忙
+O: This film is not as interesting as that one. | 这个电影/没有/那个/有意思
+S: Apples are not as expensive as bananas here. | 这里苹果没有香蕉那么贵。 | 这里苹果不有香蕉那么贵。 | 这里苹果没有那么香蕉贵。
+S: My brother isn't as tall as me. | 我弟弟没有我高。 | 我弟弟比没有我高。 | 我弟弟没有高我。
+S: Today is not as windy as yesterday. | 今天的风没有昨天那么大。 | 今天的风昨天没有那么大。 | 今天的风没有昨天很大。
+
+== 跟...一样
+level: HSK2
+en: the same as
+about: A 跟 B 一样 means A is the same as B; add an adjective to say "as … as". The negative is 不一样, with 不 before 一样.
+ex: 我跟他一样高。(I'm as tall as him.)
+ex: 你的手机跟我的一样。(Your phone is the same as mine.)
+ex: 中国菜跟日本菜不一样。(Chinese food differs from Japanese food.)
+F: 我的书包___你的一样。 | 跟 | 比 | 从 | 离 | My schoolbag is the same as yours.
+F: 他跟爸爸___高。 | 一样 | 一起 | 一边 | 一下 | He is as tall as his dad.
+F: 这两个汉字的意思___一样。 | 不 | 没 | 别 | 吗 | These two characters don't mean the same.
+F: 她跟我___喜欢看书。 | 一样 | 一下 | 一边 | 一会儿 | She likes reading, just like me.
+O: This one is as expensive as that one. | 这个/跟/那个/一样/贵
+O: My idea is different from yours. | 我的想法/跟/你的/不一样
+O: Today is as cold as yesterday. | 今天/跟/昨天/一样冷
+S: Her coat is the same as mine. | 她的大衣跟我的一样。 | 她的大衣一样跟我的。 | 她的大衣跟一样我的。
+S: Beijing is not the same as Shanghai. | 北京跟上海不一样。 | 北京不跟上海一样的很。 | 北京跟上海一样不。
+S: The two sisters are equally pretty. | 两个姐妹一样漂亮。 | 两个姐妹漂亮一样。 | 两个姐妹很一样漂亮的吗。
+
+== 就 / 才
+level: HSK2
+en: jiù and cái — sooner or later than expected
+about: 就 says something happens earlier, faster or more easily than expected, often with 了. 才 says it happens later, slower or with more difficulty than expected, and does not take 了.
+ex: 他六点就起床了。(He got up as early as six.)
+ex: 他十点才起床。(He didn't get up until ten.)
+ex: 我马上就来。(I'm coming right away.)
+F: 八点上课，他七点___到了。 | 就 | 才 | 再 | 又 | Class is at eight, and he was there as early as seven.
+F: 八点上课，他九点___来。 | 才 | 就 | 已经 | 马上 | Class is at eight, and he didn't come until nine.
+F: 太简单了，我一分钟___做完了。 | 就 | 才 | 再 | 还 | So easy: I finished it in just a minute.
+F: 我昨晚两点___睡觉。 | 才 | 就了 | 再 | 快要 | I didn't go to sleep until two last night.
+O: I'll be right there. | 我/马上/就/到
+O: She started learning to swim at only five. | 她/五岁/就/学游泳/了
+O: The shop doesn't open until ten. | 商店/十点/才/开门
+S: He didn't come home until midnight. | 他半夜才回家。 | 他半夜就回家了才。 | 他才半夜回家了。
+S: We ate lunch as early as eleven. | 我们十一点就吃午饭了。 | 我们十一点才吃午饭了。 | 我们就十一点吃午饭才。
+S: I only understood after the third explanation. | 老师讲了三遍我才懂。 | 老师讲了三遍我就才懂了。 | 老师才讲了三遍我懂。
+
+== 动词重叠 (看看)
+level: HSK2
+en: doubling a verb — "have a little …"
+about: Doubling a verb softens it or makes it brief and casual: 看看, 试试, 休息休息. One-syllable verbs may add 一: 看一看. A completed action takes 了 in the middle: 看了看. 一下 has a similar effect.
+ex: 让我看看。(Let me have a look.)
+ex: 你试一试。(Have a try.)
+ex: 我们休息休息吧。(Let's rest a bit.)
+F: 这件衣服很好看，你___吧。 | 试试 | 试了了 | 很试 | 试着了过 | This is nice, try it on.
+F: 请你等___。 | 一下 | 一样 | 一边 | 很 | Please wait a moment.
+F: 周末我喜欢在家看看书、___音乐。 | 听听 | 听很 | 听听着了 | 一听听 | At weekends I like to read a bit and listen to some music.
+F: 他看了___，没说话。 | 看 | 着 | 过 | 吗 | He had a look and said nothing.
+O: Let me think. | 让/我/想想
+O: Let's rest for a bit. | 我们/休息休息/吧
+O: Please introduce yourself briefly. | 请你/介绍一下/你自己
+S: Have a rest. | 你休息休息吧。 | 你休休息息吧。 | 你休息息吧。 # Two-syllable verbs double as ABAB.
+S: Taste this dish. | 你尝尝这个菜。 | 你尝这个菜尝。 | 你尝尝了过这个菜。
+S: Let me ask. | 让我问一下。 | 让我一下问。 | 让一下我问的。
+
+== 结果补语 (看完/听懂)
+level: HSK2
+en: verb + result
+about: A second word after the verb gives the outcome: 完 (finished), 懂 (understood), 到 (obtained), 见 (perceived), 好 (done properly), 错 (wrongly). Negate with 没: 没看完.
+ex: 我做完作业了。(I've finished my homework.)
+ex: 你听懂了吗？(Did you understand?)
+ex: 我没找到钥匙。(I didn't find the keys.)
+F: 这本书我看___了，还给你。 | 完 | 懂了完 | 很 | 着 | I've finished this book; here it is back.
+F: 对不起，我没听___你说的话。 | 懂 | 过 | 的 | 很 | Sorry, I didn't understand what you said.
+F: 我找了半天，还是没找___。 | 到 | 过 | 很 | 的 | I searched for ages and still didn't find it.
+F: 你写___了，这个字不是这样写的。 | 错 | 完过 | 懂 | 很 | You wrote it wrong; that isn't how this character goes.
+O: I finished eating. | 我/吃完/了
+O: Did you hear that? | 你/听见/了/吗
+O: He hasn't finished the report. | 他/还没/写完/报告
+S: I have not finished my homework. | 我没做完作业。 | 我不做完作业。 | 我做没完作业了。
+S: She understood the teacher. | 她听懂了老师的话。 | 她懂听了老师的话。 | 她听了懂老师的话完。
+S: Dinner is ready. | 晚饭做好了。 | 晚饭好做了。 | 晚饭做了好的完。
+
+== 如果...就...
+level: HSK2
+en: if … then …
+about: 如果 introduces the condition and 就 introduces the result. 就 goes after the subject of the second clause, before the verb. 要是 means the same as 如果 and is more casual.
+ex: 如果明天下雨，我们就不去了。(If it rains tomorrow, we won't go.)
+ex: 如果你有时间，就给我打电话。(Call me if you have time.)
+F: ___你喜欢，我就送给你。 | 如果 | 虽然 | 因为 | 所以 | If you like it, I'll give it to you.
+F: 如果太贵，我___不买了。 | 就 | 才 | 但是 | 所以 | If it's too expensive, I won't buy it.
+F: ___明天天气好，我们就去爬山。 | 要是 | 虽然 | 不但 | 所以 | If the weather is good tomorrow, we'll go hiking.
+F: 如果有问题，___可以问我。 | 你就 | 就你 | 你但 | 所以你就才 | If you have questions, you can ask me.
+O: If you are tired, then rest. | 如果/你累了/就/休息吧
+O: If I had money, I would travel the world. | 如果/我有钱/我就/去环游世界
+O: If he doesn't come, we will start. | 如果他不来/我们/就/开始
+S: If you go, I will go too. | 如果你去，我就去。 | 如果你去，就我去。 | 就你去，如果我去。 # 就 follows the subject.
+S: If it's cheap, I'll buy two. | 如果便宜，我就买两个。 | 虽然便宜，我就买两个。 | 如果便宜，我买就两个。
+S: If you don't understand, ask the teacher. | 如果不懂，就问老师。 | 如果不懂，问就老师。 | 不懂如果，老师就问。
+
+== 先...再...
+level: HSK2
+en: first … then …
+about: 先 A，再 B puts planned actions in order. For something that already happened, use 先 A，然后 B (or 才 for "only then"). Both words go before their verbs.
+ex: 你先洗手，再吃饭。(Wash your hands first, then eat.)
+ex: 我们先去银行，然后去超市。(We'll go to the bank first, then the supermarket.)
+F: 你___做作业，再看电视。 | 先 | 再 | 才 | 就是 | Do your homework first, then watch TV.
+F: 我们先吃饭，___去看电影。 | 再 | 先 | 才能够不 | 比 | Let's eat first, then see a film.
+F: 他先洗了澡，___睡觉了。 | 然后 | 因为 | 如果 | 虽然 | He took a shower first and then went to bed.
+F: 请___听我说完。 | 先 | 然后 | 比 | 离 | Please let me finish first.
+O: Think first, then answer. | 你先想想/再/回答
+O: Let's buy the tickets first. | 我们/先/买票/吧
+O: First go straight, then turn left. | 先/一直走/然后/往左拐
+S: Wash the vegetables first, then cut them. | 先洗菜，再切菜。 | 洗菜先，切菜再。 | 再洗菜，先切菜。
+S: I'll finish work first and then call you. | 我先下班，再给你打电话。 | 我下班先，再给你打电话。 | 我再下班，先给你打电话。
+S: We visited the museum and then had dinner. | 我们先参观了博物馆，然后吃了晚饭。 | 我们然后参观了博物馆，先吃了晚饭。 | 我们参观先博物馆，吃然后晚饭了。
+
+== 有点儿 / 一点儿
+level: HSK2
+en: "a bit": before or after
+about: 有点儿 goes before an adjective and usually complains: 有点儿贵. 一点儿 goes after an adjective to compare or request: 便宜一点儿. It also means "a little" before a noun: 一点儿水.
+ex: 今天有点儿冷。(It's a bit cold today.)
+ex: 请说慢一点儿。(Please speak a bit more slowly.)
+ex: 我想喝一点儿水。(I'd like a little water.)
+F: 这件衣服___贵。 | 有点儿 | 一点儿 | 一下儿 | 一会儿 | This is a bit expensive.
+F: 能便宜___吗？ | 一点儿 | 有点儿 | 很 | 非常 | Can you make it a bit cheaper?
+F: 我今天___累，想早点儿睡。 | 有点儿 | 一点儿 | 一下儿 | 一样 | I'm a bit tired today and want an early night.
+F: 我只会说___中文。 | 一点儿 | 有点儿 | 很 | 非常 | I can only speak a little Chinese.
+O: Please speak a little louder. | 请/说/大声/一点儿 | 请/大声/一点儿/说
+O: The soup is a bit salty. | 汤/有点儿/咸
+O: I would like to eat a little something. | 我/想/吃/一点儿/东西
+S: It's a bit hot here. | 这儿有点儿热。 | 这儿一点儿热。 | 这儿热有点儿。
+S: Walk a bit faster. | 走快一点儿。 | 走有点儿快。 | 一点儿走快。
+S: I'm a little hungry. | 我有点儿饿。 | 我一点儿饿。 | 我饿有点儿了很。

@@ -1,0 +1,10 @@
+{
+  "appId": "com.mandarinreader.app",
+  "appName": "读中文",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "appendUserAgent": "MandarinReaderApp",
+    "allowsLinkPreview": false
+  }
+}

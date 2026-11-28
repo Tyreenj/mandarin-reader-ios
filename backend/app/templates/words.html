@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+{% block title %}Vocabulary — Mandarin Reader{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>Vocabulary</h1>
+  <div class="tab-btn-row">
+    <button class="tab-btn active" data-tab="review">Review queue</button>
+    <button class="tab-btn" data-tab="flashcards">Flashcards</button>
+    <button class="tab-btn" data-tab="test">Test</button>
+    <button class="tab-btn" data-tab="decks">Decks</button>
+    <button class="tab-btn" data-tab="all">All words</button>
+  </div>
+
+  <div id="tab-review" class="tab-panel active">
+    <div id="reviewCard"></div>
+  </div>
+
+  <div id="tab-flashcards" class="tab-panel">
+    <div class="fc-controls">
+      <select id="fcDeckSelect" class="deck-select"><option value="all">All words</option></select>
+      <button id="fcShuffleBtn">🔀 Shuffle</button>
+      <span id="fcProgress" class="fc-progress"></span>
+    </div>
+    <div id="fcArea"></div>
+  </div>
+
+  <div id="tab-test" class="tab-panel">
+    <div id="testArea">
+      <p class="section-desc">Multiple-choice test built from your tracked words — pick the correct definition for each word.</p>
+      <select id="testDeckSelect" class="deck-select"><option value="all">All words</option></select>
+      <button id="startTestBtn">Start test</button>
+    </div>
+  </div>
+
+  <div id="tab-decks" class="tab-panel">
+    <div class="deck-create-row">
+      <input type="text" id="newDeckName" placeholder="New deck name (e.g. HSK3 verbs)">
+      <button id="createDeckBtn">+ Create deck</button>
+    </div>
+    <div class="deck-list" id="deckList"></div>
+    <div id="deckWordsArea"></div>
+  </div>
+
+  <div id="tab-all" class="tab-panel">
+    <table class="word-table" id="wordTable">
+      <thead><tr><th>Word</th><th>Pinyin</th><th>Definition</th><th>Status</th><th>Due</th><th>Add to deck</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ================= Review queue (SM-2) =================
+let queue = [];
+let idx = 0;
+
+function renderCard() {
+  const box = document.getElementById('reviewCard');
+  if (idx >= queue.length) {
+    box.innerHTML = '<p class="empty">All caught up — no more words due right now.</p>';
+    return;
+  }
+  const w = queue[idx];
+  box.innerHTML = `
+    <div class="review-card">
+      <h2>${w.hanzi}</h2>
+      <button id="showBtn">Show answer</button>
+      <div id="answerBox" class="hidden">
+        <p class="py">${w.pinyin}</p>
+        <p>${w.definition}</p>
+        ${w.sentence ? `<p class="context-sentence">${w.sentence}</p>` : ''}
+        <div class="grade-buttons">
+          <button data-grade="0">Forgot</button>
+          <button data-grade="3">Hard</button>
+          <button data-grade="4">Good</button>
+          <button data-grade="5">Easy</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('showBtn').onclick = () => document.getElementById('answerBox').classList.remove('hidden');
+  box.querySelectorAll('.grade-buttons button').forEach(btn => {
+    btn.onclick = async () => {
+      await fetch('/api/words/review', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({hanzi: w.hanzi, pinyin: w.pinyin, definition: w.definition, sentence: w.sentence, grade: parseInt(btn.dataset.grade)})
+      });
+      idx++;
+      renderCard();
+    };
+  });
+}
+
+fetch('/api/words/due').then(r => r.json()).then(words => { queue = words; renderCard(); });
+
+// ================= All words table + shared data =================
+let allWords = [];
+let allDecks = [];
+
+function renderWordTable() {
+  document.querySelector('#wordTable tbody').innerHTML = allWords.map(w => `
+    <tr>
+      <td>${w.hanzi}</td><td>${w.pinyin}</td><td>${w.definition}</td>
+      <td><span class="status status-${w.status}">${w.status}</span></td>
+      <td>${new Date(w.due_at).toLocaleDateString()}</td>
+      <td>
+        <select class="add-to-deck-select" data-word-id="${w.id}">
+          <option value="">Add to deck...</option>
+          ${allDecks.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+        </select>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" class="empty">No words tracked yet — hover words while reading to add them.</td></tr>';
+
+  document.querySelectorAll('.add-to-deck-select').forEach(sel => {
+    sel.addEventListener('change', async () => {
+      if (!sel.value) return;
+      await fetch(`/api/decks/${sel.value}/words`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ word_id: parseInt(sel.dataset.wordId) })
+      });
+      sel.value = '';
+      loadDecks();
+    });
+  });
+}
+
+function loadWords() {
+  return fetch('/api/words').then(r => r.json()).then(words => {
+    allWords = words;
+    renderWordTable();
+  });
+}
+loadWords();
+
+// ================= Decks =================
+function loadDecks() {
+  return fetch('/api/decks').then(r => r.json()).then(decks => {
+    allDecks = decks;
+    document.getElementById('deckList').innerHTML = decks.map(d => `
+      <button class="deck-chip" data-deck-id="${d.id}">${d.name} <span class="deck-count">${d.word_count}</span>
+        <span class="deck-delete" data-deck-id="${d.id}" title="Delete deck">&times;</span>
+      </button>
+    `).join('') || '<p class="empty">No decks yet — create one above.</p>';
+
+    document.querySelectorAll('.deck-chip').forEach(chip => {
+      chip.addEventListener('click', (e) => {
+        if (e.target.classList.contains('deck-delete')) return;
+        viewDeck(chip.dataset.deckId);
+      });
+    });
+    document.querySelectorAll('.deck-delete').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!confirm('Delete this deck? Words themselves stay in your vocabulary.')) return;
+        await fetch(`/api/decks/${btn.dataset.deckId}`, { method: 'DELETE' });
+        document.getElementById('deckWordsArea').innerHTML = '';
+        loadDecks();
+      });
+    });
+
+    const opts = '<option value="all">All words</option>' + decks.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+    document.getElementById('fcDeckSelect').innerHTML = opts;
+    document.getElementById('testDeckSelect').innerHTML = opts;
+    renderWordTable();
+  });
+}
+loadDecks();
+
+document.getElementById('createDeckBtn').addEventListener('click', async () => {
+  const input = document.getElementById('newDeckName');
+  const name = input.value.trim();
+  if (!name) return;
+  await fetch('/api/decks', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ name })
+  });
+  input.value = '';
+  loadDecks();
+});
+
+function viewDeck(deckId) {
+  fetch(`/api/decks/${deckId}/words`).then(r => r.json()).then(words => {
+    const deck = allDecks.find(d => String(d.id) === String(deckId));
+    document.getElementById('deckWordsArea').innerHTML = `
+      <h3 class="section-label">${deck ? deck.name : 'Deck'}</h3>
+      <table class="word-table">
+        <thead><tr><th>Word</th><th>Pinyin</th><th>Definition</th><th></th></tr></thead>
+        <tbody>
+          ${words.map(w => `
+            <tr>
+              <td>${w.hanzi}</td><td>${w.pinyin}</td><td>${w.definition}</td>
+              <td><button class="remove-from-deck-btn" data-deck-id="${deckId}" data-word-id="${w.id}">Remove</button></td>
+            </tr>
+          `).join('') || '<tr><td colspan="4" class="empty">No words in this deck yet.</td></tr>'}
+        </tbody>
+      </table>
+    `;
+    document.querySelectorAll('.remove-from-deck-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        await fetch(`/api/decks/${btn.dataset.deckId}/words/${btn.dataset.wordId}`, { method: 'DELETE' });
+        viewDeck(deckId);
+        loadDecks();
+      });
+    });
+  });
+}
+
+async function wordsForDeckSelection(deckId) {
+  if (deckId === 'all') return allWords;
+  const res = await fetch(`/api/decks/${deckId}/words`);
+  return res.ok ? await res.json() : [];
+}
+
+// ================= Flashcards =================
+let fcOrder = [];
+let fcIndex = 0;
+let fcFlipped = false;
+
+async function initFlashcards() {
+  const deckId = document.getElementById('fcDeckSelect').value;
+  fcOrder = shuffle(await wordsForDeckSelection(deckId));
+  fcIndex = 0;
+  fcFlipped = false;
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  const area = document.getElementById('fcArea');
+  const progress = document.getElementById('fcProgress');
+  if (fcOrder.length === 0) {
+    area.innerHTML = '<p class="empty">No words in this set yet.</p>';
+    progress.textContent = '';
+    return;
+  }
+  const w = fcOrder[fcIndex];
+  progress.textContent = `${fcIndex + 1} / ${fcOrder.length}`;
+  area.innerHTML = `
+    <div class="flashcard ${fcFlipped ? 'flipped' : ''}" id="flashcard">
+      <div class="fc-face fc-front">
+        <span class="fc-hanzi">${w.hanzi}</span>
+        <span class="fc-hint">Click to flip</span>
+      </div>
+      <div class="fc-face fc-back">
+        <span class="fc-pinyin">${w.pinyin}</span>
+        <span class="fc-def">${w.definition || '<em>no definition saved</em>'}</span>
+        ${w.sentence ? `<span class="fc-sentence">${w.sentence}</span>` : ''}
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button id="fcPrevBtn" ${fcIndex === 0 ? 'disabled' : ''}>&larr; Prev</button>
+      <div class="fc-grade-buttons">
+        <button data-grade="2" class="fc-still-learning">Still learning</button>
+        <button data-grade="5" class="fc-know">I know this</button>
+      </div>
+      <button id="fcNextBtn" ${fcIndex === fcOrder.length - 1 ? 'disabled' : ''}>Next &rarr;</button>
+    </div>
+  `;
+  document.getElementById('flashcard').addEventListener('click', () => {
+    fcFlipped = !fcFlipped;
+    renderFlashcard();
+  });
+  document.getElementById('fcPrevBtn').onclick = (e) => { e.stopPropagation(); fcIndex--; fcFlipped = false; renderFlashcard(); };
+  document.getElementById('fcNextBtn').onclick = (e) => { e.stopPropagation(); fcIndex++; fcFlipped = false; renderFlashcard(); };
+  area.querySelectorAll('.fc-grade-buttons button').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await fetch('/api/words/review', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({hanzi: w.hanzi, pinyin: w.pinyin, definition: w.definition, sentence: w.sentence, grade: parseInt(btn.dataset.grade)})
+      });
+      if (fcIndex < fcOrder.length - 1) { fcIndex++; fcFlipped = false; renderFlashcard(); }
+    });
+  });
+}
+
+document.getElementById('fcShuffleBtn').addEventListener('click', initFlashcards);
+document.getElementById('fcDeckSelect').addEventListener('change', initFlashcards);
+document.querySelector('[data-tab="flashcards"]').addEventListener('click', () => {
+  if (fcOrder.length === 0) initFlashcards();
+});
+
+// ================= Test mode (multiple choice) =================
+function buildQuestions(words, count) {
+  const pool = words.filter(w => w.definition);
+  const sample = shuffle(pool).slice(0, Math.min(count, pool.length));
+  return sample.map(w => {
+    const distractorPool = pool.filter(o => o.hanzi !== w.hanzi);
+    const distractors = shuffle(distractorPool).slice(0, 3).map(o => o.definition);
+    const options = shuffle([w.definition, ...distractors]);
+    return { hanzi: w.hanzi, pinyin: w.pinyin, correct: w.definition, options };
+  });
+}
+
+let testQuestions = [];
+
+function renderTest() {
+  const area = document.getElementById('testArea');
+  const deckSelectHtml = document.getElementById('testDeckSelect').outerHTML;
+  if (testQuestions.length < 4) {
+    area.innerHTML = `<p class="empty">You need at least 4 words with saved definitions in this set to generate a test.</p>
+      ${deckSelectHtml}<button id="startTestBtn">Start test</button>`;
+    document.getElementById('startTestBtn').onclick = startTest;
+    return;
+  }
+  area.innerHTML = testQuestions.map((q, i) => `
+    <div class="quiz-q">
+      <p><strong>Q${i + 1}.</strong> <span class="fc-hanzi-inline">${q.hanzi}</span> <span class="py">${q.pinyin}</span></p>
+      ${q.options.map(opt => `
+        <label class="quiz-option"><input type="radio" name="tq${i}" value="${opt.replace(/"/g, '&quot;')}"> ${opt}</label>
+      `).join('')}
+    </div>
+  `).join('') + '<button id="submitTestBtn">Submit test</button><div id="testResults"></div>';
+
+  document.getElementById('submitTestBtn').addEventListener('click', () => {
+    let correctCount = 0;
+    const rows = testQuestions.map((q, i) => {
+      const el = document.querySelector(`[name="tq${i}"]:checked`);
+      const chosen = el ? el.value : null;
+      const correct = chosen === q.correct;
+      if (correct) correctCount++;
+      return { q, chosen, correct };
+    });
+    const pct = Math.round((correctCount / testQuestions.length) * 100);
+    document.getElementById('testResults').innerHTML = `
+      <h3>Score: ${correctCount} / ${testQuestions.length} (${pct}%)</h3>
+      ${rows.map((r) => `
+        <p class="${r.correct ? 'correct' : 'incorrect'}">
+          ${r.correct ? '✓' : '✗'} ${r.q.hanzi} — ${r.correct ? 'Correct' : `Correct answer: ${r.q.correct}`}
+        </p>
+      `).join('')}
+      <button id="retakeTestBtn">Take another test</button>
+    `;
+    document.getElementById('retakeTestBtn').onclick = startTest;
+  });
+}
+
+async function startTest() {
+  const deckId = document.getElementById('testDeckSelect').value;
+  const words = await wordsForDeckSelection(deckId);
+  testQuestions = buildQuestions(words, 10);
+  renderTest();
+}
+
+document.getElementById('startTestBtn').addEventListener('click', startTest);
+</script>
+{% endblock %}

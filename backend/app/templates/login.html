@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Log in — Mandarin Reader{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>读中文</h1>
+    <p class="subtitle">Log in to continue reading.</p>
+    <form id="loginForm">
+      <label>Username</label>
+      <input type="text" name="username" required autocomplete="username">
+      <label>Password</label>
+      <input type="password" name="password" required autocomplete="current-password">
+      <button type="submit">Log in</button>
+      <p class="error" id="err"></p>
+    </form>
+    <p class="switch">No account? <a href="/register">Register</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const res = await fetch('/api/auth/login', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({username: fd.get('username'), password: fd.get('password')})
+  });
+  if (res.ok) { window.location = '/dashboard'; }
+  else { const d = await res.json(); document.getElementById('err').textContent = d.detail; }
+});
+</script>
+{% endblock %}

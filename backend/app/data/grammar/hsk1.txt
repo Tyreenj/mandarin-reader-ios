@@ -1,0 +1,259 @@
+// Grammar exercises, HSK1. The format is explained in README.txt in this folder.
+
+== 了 (完成)
+F: 昨天我买___一本书。 | 了 | 吗 | 很 | 不 | Yesterday I bought a book.
+F: 他喝___两杯咖啡。 | 了 | 的 | 在 | 吗 | He drank two cups of coffee.
+F: 我昨天___去学校。 | 没 | 不 | 别 | 吗 | I didn't go to school yesterday. # Use 没 to say something did not happen.
+F: 你吃___药了吗？ | 了 | 的 | 在 | 很 | Have you taken the medicine?
+O: I ate two apples. | 我/吃了/两个/苹果
+O: She bought a new phone. | 她/买了/一个/新手机
+O: Yesterday we watched a film. | 昨天/我们/看了/一个/电影 | 我们/昨天/看了/一个/电影
+S: I didn't eat breakfast. | 我没吃早饭。 | 我没吃了早饭。 | 我不吃了早饭。 # After 没 the 了 is dropped.
+S: He went to Beijing. | 他去了北京。 | 他了去北京。 | 他去北京很了。
+S: Did you buy it? | 你买了吗？ | 你了买吗？ | 你买吗了？
+
+== 在 + V (进行)
+F: 别说话，爸爸___睡觉。 | 在 | 了 | 过 | 的 | Don't talk, Dad is sleeping.
+F: 你___做什么呢？ | 在 | 过 | 了 | 的 | What are you doing?
+F: 我们正在上课___。 | 呢 | 吗 | 过 | 很 | We are in class right now.
+F: 他现在___在工作，他在休息。 | 没 | 吗 | 很 | 了 | He isn't working now; he's resting. # 没(在) denies an ongoing action.
+O: I am reading. | 我/在/看书
+O: She is cooking right now. | 她/正在/做饭
+O: The children are playing outside. | 孩子们/在/外面/玩儿
+S: They are eating. | 他们在吃饭。 | 他们吃在饭。 | 他们吃饭在。 # 在 goes before the verb.
+S: What is your younger brother doing? | 你弟弟在做什么？ | 你弟弟做什么在？ | 你弟弟做在什么？
+S: I am listening to music. | 我在听音乐。 | 我听在音乐。 | 我在音乐听。
+
+== 是 (判断)
+level: HSK1
+en: shì — "to be" with nouns
+about: 是 links two nouns: A 是 B. Make it negative with 不是. Do not use 是 before an ordinary adjective: say 她很高, not 她是高.
+ex: 我是学生。(I am a student.)
+ex: 他不是老师。(He is not a teacher.)
+ex: 这是我的书。(This is my book.)
+F: 我___中国人。 | 是 | 很 | 有 | 在 | I am Chinese.
+F: 他___是医生，他是老师。 | 不 | 没 | 别 | 吗 | He isn't a doctor, he's a teacher. # 是 is negated with 不, never 没.
+F: 你是美国人___？ | 吗 | 很 | 在 | 有 | Are you American?
+F: 那___我的朋友。 | 是 | 很 | 在 | 吗 | That is my friend.
+O: This is my mother. | 这/是/我/妈妈
+O: We are not students. | 我们/不/是/学生
+O: Is she your teacher? | 她/是/你的/老师/吗
+S: She is very tall. | 她很高。 | 她是高。 | 她很是高。 # Adjectives take 很, not 是.
+S: I am not a teacher. | 我不是老师。 | 我没是老师。 | 我是不老师。
+S: Today is Monday. | 今天是星期一。 | 今天星期一是。 | 是今天星期一。
+
+== 不 / 没 (否定)
+level: HSK1
+en: bù and méi — two kinds of "not"
+about: 不 denies habits, wishes, facts and future actions. 没 denies that something happened or is happening, and is the only negative for 有 (没有).
+ex: 我不喝酒。(I don't drink alcohol.)
+ex: 昨天他没来。(He didn't come yesterday.)
+ex: 我没有钱。(I have no money.)
+F: 我___有哥哥。 | 没 | 不 | 别 | 吗 | I don't have an older brother. # 有 is always negated with 没.
+F: 她___喜欢喝咖啡。 | 不 | 没 | 别 | 吗 | She doesn't like drinking coffee.
+F: 昨天我___看电视。 | 没 | 不 | 别 | 吗 | I didn't watch TV yesterday.
+F: 明天我___去上班。 | 不 | 没 | 吗 | 了 | I'm not going to work tomorrow.
+O: I don't eat meat. | 我/不/吃/肉
+O: He still hasn't arrived. | 他/还/没/到
+O: We didn't go yesterday. | 昨天/我们/没/去 | 我们/昨天/没/去
+S: I have no time. | 我没有时间。 | 我不有时间。 | 我有没时间。
+S: He didn't call me yesterday. | 他昨天没给我打电话。 | 他昨天不给我打电话了吗。 | 他昨天给我没打电话。
+S: I am not busy. | 我不忙。 | 我没忙。 | 我忙不。
+
+== 吗 / 呢 (提问)
+level: HSK1
+en: ma and ne — asking questions
+about: Add 吗 to a statement to make a yes/no question; the word order stays the same. 呢 asks "what about …?" after a noun. Do not add 吗 to a question that already has a question word such as 什么 or 谁.
+ex: 你好吗？(How are you?)
+ex: 我很好，你呢？(I'm fine, and you?)
+ex: 你叫什么名字？(What is your name?)
+F: 你喜欢喝茶___？ | 吗 | 很 | 都 | 也 | Do you like drinking tea?
+F: 我是学生，你___？ | 呢 | 吗 | 的 | 很 | I'm a student, and you?
+F: 他是___？ | 谁 | 吗 | 呢 | 很 | Who is he?
+F: 我的书___？ | 呢 | 吗 | 的 | 了吗 | Where's my book? # Noun + 呢 asks where something is.
+O: Are you busy today? | 你/今天/忙/吗 | 今天/你/忙/吗
+O: What do you want to eat? | 你/想/吃/什么
+O: Where do you work? | 你/在/哪儿/工作
+S: What is this? | 这是什么？ | 这是什么吗？ | 什么是这吗？ # A question word needs no 吗.
+S: Where are you going? | 你去哪儿？ | 你哪儿去吗？ | 你去哪儿吗？
+S: Is he a doctor? | 他是医生吗？ | 他吗是医生？ | 是他吗医生？
+
+== 的 (所属和修饰)
+level: HSK1
+en: de — possession and description
+about: 的 joins an owner or description to a noun: 我的书, 很好的人. With family members and close relationships it is usually dropped after a pronoun: 我妈妈.
+ex: 这是老师的书。(This is the teacher's book.)
+ex: 她是一个很好的人。(She is a very good person.)
+ex: 我妈妈很忙。(My mum is busy.)
+F: 这是我___手机。 | 的 | 了 | 吗 | 很 | This is my phone.
+F: 他是一个很有意思___人。 | 的 | 了 | 过 | 着 | He is a very interesting person.
+F: 那本书是谁___？ | 的 | 吗 | 了 | 呢 | Whose is that book?
+F: 昨天来___那个人是我哥哥。 | 的 | 了 | 过 | 吗 | The person who came yesterday is my brother.
+O: My friend's dog is very cute. | 我朋友的/狗/很/可爱
+O: I like the red one. | 我/喜欢/红色的
+O: This is the book I bought. | 这/是/我买的/书
+S: The teacher's computer is new. | 老师的电脑是新的。 | 电脑的老师是新的。 | 老师电脑的是新。
+S: I want to buy a cheap one. | 我想买便宜的。 | 我想便宜的买。 | 我想的买便宜。
+S: Her little sister is a student. | 她妹妹是学生。 | 妹妹她是的学生。 | 她是妹妹的学生吗。
+
+== 有 (拥有和存在)
+level: HSK1
+en: yǒu — "to have" and "there is"
+about: Person + 有 + thing means "has". Place + 有 + thing means "there is". The negative is 没有.
+ex: 我有两个姐姐。(I have two older sisters.)
+ex: 桌子上有一本书。(There is a book on the table.)
+ex: 房间里没有人。(There is nobody in the room.)
+F: 学校旁边___一个书店。 | 有 | 在 | 很 | 的 | There is a bookshop next to the school.
+F: 我___有汽车。 | 没 | 不 | 别 | 很 | I don't have a car.
+F: 你家___几口人？ | 有 | 在 | 很 | 个 | How many people are in your family?
+F: 冰箱里___牛奶吗？ | 有 | 在 | 很 | 个 | Is there any milk in the fridge?
+O: I have a question. | 我/有/一个/问题
+O: There are many people in the park. | 公园里/有/很多/人
+O: He has no younger brother. | 他/没有/弟弟
+S: There is a cat under the chair. | 椅子下面有一只猫。 | 一只猫有椅子下面。 | 椅子下面在一只猫。 # Place first, then 有, then the thing.
+S: The cat is under the chair. | 猫在椅子下面。 | 猫有椅子下面。 | 在猫椅子下面。 # A known thing + 在 + place.
+S: I don't have money. | 我没有钱。 | 我不有钱。 | 我有不钱。
+
+== 量词 (个/本/张)
+level: HSK1
+en: measure words
+about: A number or 这/那 needs a measure word before the noun: 个 (general), 本 (books), 张 (flat things), 杯 (cups), 只 (many animals), 件 (clothes, matters), 条 (long thin things), 位 (people, politely). "Two" before a measure word is 两.
+ex: 三本书 (three books)
+ex: 一张桌子 (a table)
+ex: 两杯茶 (two cups of tea)
+F: 我买了三___书。 | 本 | 张 | 只 | 杯 | I bought three books.
+F: 请给我一___水。 | 杯 | 本 | 件 | 张 | Please give me a glass of water.
+F: 这___衣服很漂亮。 | 件 | 本 | 只 | 杯 | This piece of clothing is pretty.
+F: 我有___个孩子。 | 两 | 二 | 第二 | 俩个 | I have two children. # Use 两, not 二, before a measure word.
+O: There are two tables in the room. | 房间里/有/两张/桌子
+O: That dog is very big. | 那只/狗/很/大
+O: This lady is our teacher. | 这位/女士/是/我们的/老师
+S: I have a map. | 我有一张地图。 | 我有一地图。 | 我有地图一张个。 # A measure word is required after the number.
+S: She is wearing a pair of new trousers. | 她穿着一条新裤子。 | 她穿着一本新裤子。 | 她穿着一新条裤子。
+S: How many students are there? | 有几个学生？ | 有几学生？ | 有学生几个吗？
+
+== 很 + 形容词
+level: HSK1
+en: adjectives as verbs
+about: In a simple description an adjective follows the subject with 很 in between; here 很 often means little more than "is". Say 不 + adjective for the negative. Do not use 是.
+ex: 今天很热。(It's hot today.)
+ex: 这个菜不贵。(This dish isn't expensive.)
+ex: 她很高兴。(She is happy.)
+F: 他___高。 | 很 | 是 | 有 | 在 | He is tall.
+F: 今天天气___太好。 | 不 | 没 | 是 | 有 | The weather isn't very good today.
+F: 你的房间___干净。 | 很 | 是 | 有 | 在 | Your room is clean.
+F: 中文难___难？ | 不 | 没 | 吗 | 很 | Is Chinese hard?
+O: This book is very interesting. | 这本/书/很/有意思
+O: My older sister isn't tall. | 我姐姐/不/高
+O: Beijing is very cold in winter. | 北京/冬天/很/冷 | 冬天/北京/很/冷
+S: The food is delicious. | 菜很好吃。 | 菜是好吃。 | 菜有好吃。
+S: I'm not tired. | 我不累。 | 我不是累。 | 我累不。
+S: These apples are expensive. | 这些苹果很贵。 | 这些苹果是贵。 | 很贵这些苹果是。
+
+== 在 + 地点
+level: HSK1
+en: zài — where something happens
+about: To say where an action happens, put 在 + place before the verb: 我在家吃饭. On its own, 在 + place says where something is: 他在北京.
+ex: 他在北京。(He is in Beijing.)
+ex: 我在图书馆看书。(I read in the library.)
+ex: 手机在桌子上。(The phone is on the table.)
+F: 我爸爸___医院工作。 | 在 | 是 | 有 | 到了 | My dad works at a hospital.
+F: 你___哪儿？ | 在 | 的 | 很 | 有 | Where are you?
+F: 书在椅子___。 | 上 | 个 | 的 | 吗 | The book is on the chair.
+F: 孩子们在学校___中文。 | 学 | 在 | 是 | 的 | The children study Chinese at school.
+O: I eat lunch at school. | 我/在/学校/吃/午饭
+O: She is waiting for you at home. | 她/在/家/等/你
+O: My bag is in the car. | 我的包/在/车里
+S: He studies in China. | 他在中国学习。 | 他学习在中国。 | 在他中国学习的。 # Place comes before the verb.
+S: We drink tea in the living room. | 我们在客厅喝茶。 | 我们喝茶在客厅。 | 我们喝在客厅茶。
+S: Where is the toilet? | 洗手间在哪儿？ | 洗手间哪儿在？ | 在洗手间哪儿是？
+
+== 时间词的位置
+level: HSK1
+en: where time words go
+about: Words that say when something happens (今天, 晚上, 八点) come before the verb, either right after the subject or at the very start. They never go at the end as in English. Bigger units come first: 明天晚上八点.
+ex: 我明天去北京。(I'm going to Beijing tomorrow.)
+ex: 晚上你忙吗？(Are you busy this evening?)
+ex: 我们星期六下午三点见。(See you Saturday at 3 p.m.)
+F: 我___七点起床。 | 早上 | 起床 | 在早上的 | 早上了 | I get up at seven in the morning.
+F: 电影___开始。 | 晚上八点 | 八点晚上 | 八晚上点 | 点八晚上 | The film starts at eight in the evening.
+F: 他是___来的。 | 昨天下午 | 下午昨天 | 昨下午天 | 午昨天下 | He came yesterday afternoon.
+F: 我们___见吧。 | 下个星期一 | 星期一下个 | 个下星期一 | 下星期个一 | Let's meet next Monday.
+O: I'm going to the shop this afternoon. | 我/今天下午/去/商店 | 今天下午/我/去/商店
+O: She has class at nine. | 她/九点/上课 | 九点/她/上课
+O: What are you doing tomorrow? | 你/明天/做/什么 | 明天/你/做/什么
+S: I will see him tomorrow. | 我明天见他。 | 我见他明天。 | 我见明天他。
+S: We eat dinner at six. | 我们六点吃晚饭。 | 我们吃晚饭六点。 | 我们吃六点晚饭。
+S: Her birthday is May 3rd. | 她的生日是五月三号。 | 她的生日是三号五月。 | 她五月生日的是三号。
+
+== 想 / 要 (愿望)
+level: HSK1
+en: xiǎng and yào — wanting to
+about: 想 + verb means "would like to"; 要 + verb is firmer: "want to" or "going to". The usual negative of both is 不想. 不要 + verb mostly means "don't!".
+ex: 我想喝水。(I'd like some water.)
+ex: 我要买这个。(I want to buy this.)
+ex: 我不想去。(I don't want to go.)
+F: 我___去中国旅行。 | 想 | 的 | 了 | 吗 | I'd like to travel to China.
+F: 我很累，___想出去。 | 不 | 别 | 吗 | 的 | I'm tired and don't want to go out.
+F: ___要说话！ | 不 | 没 | 很 | 想 | Don't talk!
+F: 你想___什么？ | 吃 | 很 | 的 | 吗 | What would you like to eat?
+O: I would like to learn Chinese. | 我/想/学/中文
+O: Do you want to drink coffee? | 你/要/喝/咖啡/吗
+O: He doesn't want to get up. | 他/不/想/起床
+S: I don't want to eat. | 我不想吃。 | 我想不吃了吗。 | 我没想吃了。
+S: She wants to buy a computer. | 她想买一台电脑。 | 她买想一台电脑。 | 她想一台电脑买。
+S: What do you want to do? | 你想做什么？ | 你做想什么？ | 你什么想做吗？
+
+== 会 / 能 / 可以
+level: HSK1
+en: huì, néng, kěyǐ — three kinds of "can"
+about: 会 is a learned skill (know how to) and also "will". 能 is being able to because circumstances allow. 可以 is permission: may.
+ex: 我会说中文。(I can speak Chinese.)
+ex: 我今天很忙，不能去。(I'm busy today and can't go.)
+ex: 这里可以拍照吗？(May I take photos here?)
+F: 她___游泳，她学了两年。 | 会 | 是 | 在 | 很 | She can swim; she studied it for two years.
+F: 老师，我___进来吗？ | 可以 | 会 | 是 | 很 | Teacher, may I come in?
+F: 我感冒了，今天不___去上班。 | 能 | 会说 | 是 | 很 | I've caught a cold and can't go to work today.
+F: 你___做中国菜吗？ | 会 | 是 | 有 | 在 | Do you know how to cook Chinese food?
+O: I can't drive. | 我/不/会/开车
+O: You may sit here. | 你/可以/坐/这儿
+O: Can you come tomorrow? | 你/明天/能/来/吗 | 明天/你/能/来/吗
+S: He knows how to write Chinese characters. | 他会写汉字。 | 他写会汉字。 | 他会汉字写。
+S: You may not smoke here. | 这里不可以抽烟。 | 这里可以不抽烟吗。 | 这里抽烟不了可以。
+S: It will rain tomorrow. | 明天会下雨。 | 明天下会雨。 | 明天下雨会了吗。
+
+== 也 / 都
+level: HSK1
+en: yě and dōu — "also" and "all"
+about: 也 (also) and 都 (all, both) go before the verb or adjective, never at the end. With both, 也 comes first: 我们也都喜欢. 都不 means "none"; 不都 means "not all".
+ex: 我也是学生。(I'm a student too.)
+ex: 他们都很忙。(They are all busy.)
+ex: 我们都不知道。(None of us knows.)
+F: 你喜欢茶，我___喜欢。 | 也 | 吗 | 的 | 了 | You like tea, and I do too.
+F: 爸爸和妈妈___是医生。 | 都 | 吗 | 很 | 的 | My dad and mum are both doctors.
+F: 我们___都是学生。 | 也 | 吗 | 很 | 的 | We are all students too.
+F: 他们___是中国人，有两个是日本人。 | 不都 | 都不 | 都也 | 不也 | They are not all Chinese; two are Japanese.
+O: My friends all like him. | 我的朋友/都/喜欢/他
+O: She also wants to go. | 她/也/想/去
+O: Neither of us drinks coffee. | 我们/都/不/喝/咖啡
+S: I am also fine. | 我也很好。 | 我很好也。 | 也我很好。 # 也 never comes at the end.
+S: All of them have come. | 他们都来了。 | 都他们来了。 | 他们来都了。
+S: None of these are mine. | 这些都不是我的。 | 这些不都是我的。 | 这些是都不我的。
+
+== 几 / 多少
+level: HSK1
+en: jǐ and duōshao — "how many"
+about: 几 expects a small number (usually under ten) and needs a measure word: 几个. 多少 is for any amount and the measure word is optional. Ask a price with 多少钱.
+ex: 你有几个孩子？(How many children do you have?)
+ex: 这个多少钱？(How much is this?)
+ex: 你们学校有多少学生？(How many students does your school have?)
+F: 现在___点？ | 几 | 多少 | 什么 | 怎么 | What time is it now?
+F: 这件衣服___钱？ | 多少 | 几 | 什么 | 怎么 | How much is this piece of clothing?
+F: 你女儿今年___岁？ | 几 | 什么 | 怎么 | 吗 | How old is your little daughter this year?
+F: 今天是几月几___？ | 号 | 个 | 本 | 点 | What is today's date?
+O: How many people are in your family? | 你家/有/几口/人
+O: How much are the apples per jin? | 苹果/多少钱/一斤 | 苹果/一斤/多少钱
+O: How many books do you want? | 你/要/几本/书
+S: What day of the week is it? | 今天星期几？ | 今天几星期？ | 今天星期多少？
+S: How many students are in the class? | 班里有多少学生？ | 班里多少有学生？ | 班里有学生多少吗？
+S: How many cups of tea did you drink? | 你喝了几杯茶？ | 你喝了几茶？ | 你喝了茶几杯吗？

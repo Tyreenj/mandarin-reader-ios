@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Reading — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+<link rel="stylesheet" href="css/reader.css">
+</head>
+<body class="reader-page">
+
+<header class="reader-bar">
+  <a class="icon-btn" id="backLink" href="catalogue.html" aria-label="Back"><i class="ic ic-back"></i></a>
+  <div class="reader-title"><h1 id="storyTitleZh"></h1><p id="storyTitleEn"></p></div>
+  <div class="segmented">
+    <button class="tab-btn-seg active" data-tab="read">Read</button>
+    <button class="tab-btn-seg" data-tab="analysis">AI Analysis</button>
+    <button class="tab-btn-seg" data-tab="quiz">Quiz</button>
+  </div>
+  <button class="icon-btn" id="diffBtn" title="How hard is this chapter?" aria-label="How hard is this chapter?"><i class="ic ic-difficulty"></i><span id="diffPct"></span></button>
+  <button class="icon-btn" id="listenBtn" title="Read aloud" aria-label="Read aloud"><i class="ic ic-speaker"></i></button>
+  <button class="icon-btn" id="displayBtn" title="Reading settings" aria-label="Reading settings"><i class="ic ic-text"></i></button>
+</header>
+
+<section id="tab-read" class="tab-panel active">
+  <div class="page-area" id="pageArea">
+    <span class="edge prev" id="edgePrev" aria-hidden="true"><i class="ic ic-back"></i></span>
+    <div class="page-viewport" id="viewport"><div id="storyText" class="story-text" lang="zh-CN"></div></div>
+    <span class="edge next" id="edgeNext" aria-hidden="true"><i class="ic ic-next"></i></span>
+  </div>
+  <footer class="reader-foot">
+    <div class="player hidden" id="player">
+      <button class="icon-btn" id="plPrev" aria-label="Previous sentence"><i class="ic ic-skip-back"></i></button>
+      <button class="icon-btn" id="plPlay" aria-label="Play or pause"><i class="ic ic-pause"></i></button>
+      <button class="icon-btn" id="plNext" aria-label="Next sentence"><i class="ic ic-skip"></i></button>
+      <select id="plRate" aria-label="Speed">
+        <option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option>
+        <option value="1">1×</option><option value="1.2">1.2×</option>
+      </select>
+      <button class="icon-btn" id="plStop" aria-label="Stop"><i class="ic ic-close"></i></button>
+    </div>
+    <div class="page-nav">
+      <button class="icon-btn" id="prevBtn" aria-label="Previous page"><i class="ic ic-back"></i></button>
+      <span id="pageLabel">Loading…</span>
+      <button class="icon-btn" id="nextBtn" aria-label="Next page"><i class="ic ic-next"></i></button>
+    </div>
+    <div class="progress-bar"><span id="progressFill"></span></div>
+  </footer>
+</section>
+
+<section id="tab-analysis" class="tab-panel reader-scroll">
+  <div>
+    <p class="ai-status" id="analysisStatus" role="status"></p>
+    <button id="loadAnalysisBtn" hidden>Analyze this story with AI</button>
+    <div id="analysisResult"></div>
+  </div>
+</section>
+
+<section id="tab-quiz" class="tab-panel reader-scroll">
+  <div>
+    <p class="ai-status" id="quizStatus" role="status"></p>
+    <div id="quizArea"></div>
+    <button id="loadQuizBtn" hidden>Generate comprehension quiz</button>
+  </div>
+</section>
+
+<div id="tooltip" class="tooltip hidden"></div>
+
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+<script src="js/difficulty.js"></script>
+<script src="js/reader.js"></script>
+</body>
+</html>

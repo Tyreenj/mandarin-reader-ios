@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}Catalogue — Mandarin Reader{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="cat-header">
+    <h1>Story Catalogue</h1>
+    <div class="cat-header-actions">
+      <button id="deleteModeBtn">🗑 Delete stories</button>
+      <button id="addStoryBtn">+ Add your own story</button>
+    </div>
+  </div>
+
+  <div class="search-row">
+    <input type="text" id="searchInput" placeholder="Search stories by title...">
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="filters" id="tagFilters"></div>
+  <div class="story-grid" id="storyGrid"></div>
+</div>
+
+<dialog id="addStoryDialog">
+  <form id="addStoryForm">
+    <h2>Add a story</h2>
+    <label>Level</label>
+    <select name="level" id="dialogLevel">
+      <option>HSK1</option><option>HSK2</option><option>HSK3</option>
+      <option>HSK4</option><option>HSK5</option><option>HSK6</option>
+    </select>
+    <label>Tags (comma-separated)</label>
+    <input name="tags" id="dialogTags">
+
+    <label>Upload a .txt file (optional)</label>
+    <input type="file" id="fileUpload" accept=".txt">
+    <button type="button" id="detectStoriesBtn" class="secondary-btn" style="display:none; margin-top:8px;">
+      🤖 Detect stories with AI
+    </button>
+    <p id="detectStatus" class="section-desc" style="display:none;"></p>
+
+    <div id="manualEntry">
+      <label>Chinese title</label>
+      <input name="title_zh" id="manualTitleZh">
+      <label>English title (optional)</label>
+      <input name="title_en" id="manualTitleEn">
+      <label>Chinese text</label>
+      <textarea name="body_zh" id="manualBody" rows="10" placeholder="Paste text here, or upload a .txt file above and click Detect"></textarea>
+    </div>
+
+    <div id="detectedStories" class="detected-stories"></div>
+
+    <div class="dialog-actions">
+      <button type="button" id="cancelAdd">Cancel</button>
+      <button type="submit" id="submitStoryBtn">Add story</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+let allStories = [];
+let activeLevel = 'all';
+let activeTag = 'all';
+const grid = document.getElementById('storyGrid');
+const filters = document.getElementById('filters');
+const tagFilters = document.getElementById('tagFilters');
+const searchInput = document.getElementById('searchInput');
+
+let deleteMode = false;
+const deleteModeBtn = document.getElementById('deleteModeBtn');
+deleteModeBtn.addEventListener('click', () => {
+  deleteMode = !deleteMode;
+  grid.classList.toggle('delete-mode', deleteMode);
+  deleteModeBtn.classList.toggle('active', deleteMode);
+  deleteModeBtn.textContent = deleteMode ? '✕ Done' : '🗑 Delete stories';
+});
+
+function applyFilters() {
+  const q = searchInput.value.trim().toLowerCase();
+  let result = allStories;
+  if (activeLevel !== 'all') result = result.filter(s => s.level === activeLevel);
+  if (activeTag !== 'all') result = result.filter(s => (s.tags || '').split(',').map(t => t.trim()).includes(activeTag));
+  if (q) result = result.filter(s =>
+    s.title_zh.toLowerCase().includes(q) || (s.title_en || '').toLowerCase().includes(q)
+  );
+  render(result);
+}
+searchInput.addEventListener('input', applyFilters);
+
+function render(stories) {
+  grid.innerHTML = stories.map(s => `
+    <a class="story-card" href="/read/${s.id}" data-id="${s.id}">
+      <span class="level-badge">${s.level}</span>
+      <h3>${s.title_zh}</h3>
+      <p class="title-en">${s.title_en || ''}</p>
+      <div class="story-meta">
+        <span class="status status-${s.status}">${s.status}</span>
+        ${s.best_score !== null ? `<span class="score">${Math.round(s.best_score * 100)}%</span>` : ''}
+      </div>
+      <span class="delete-overlay">🗑 Delete</span>
+    </a>
+  `).join('') || '<p class="empty">No stories match.</p>';
+
+  grid.querySelectorAll('.story-card').forEach(card => {
+    card.addEventListener('click', async (e) => {
+      if (!deleteMode) return;
+      e.preventDefault();
+      const id = card.dataset.id;
+      const story = allStories.find(s => String(s.id) === id);
+      if (!confirm(`Delete "${story ? story.title_zh : 'this story'}"? This also removes your reading progress for it. This can't be undone.`)) return;
+      const res = await fetch(`/api/stories/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        allStories = allStories.filter(s => String(s.id) !== id);
+        applyFilters();
+      } else {
+        alert('Could not delete this story.');
+      }
+    });
+  });
+}
+
+fetch('/api/stories').then(r => r.json()).then(stories => {
+  allStories = stories;
+  const levels = [...new Set(stories.map(s => s.level))].sort();
+  filters.innerHTML = '<button class="filter-btn active" data-level="all">All levels</button>' +
+    levels.map(l => `<button class="filter-btn" data-level="${l}">${l}</button>`).join('');
+  filters.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filters.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeLevel = btn.dataset.level;
+      applyFilters();
+    });
+  });
+
+  const tags = [...new Set(stories.flatMap(s => (s.tags || '').split(',').map(t => t.trim()).filter(Boolean)))].sort();
+  if (tags.length) {
+    tagFilters.innerHTML = '<button class="filter-btn tag-btn active" data-tag="all">All tags</button>' +
+      tags.map(t => `<button class="filter-btn tag-btn" data-tag="${t}">${t}</button>`).join('');
+    tagFilters.querySelectorAll('.tag-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tagFilters.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTag = btn.dataset.tag;
+        applyFilters();
+      });
+    });
+  }
+
+  render(stories);
+});
+
+// ================= Add story dialog =================
+const dialog = document.getElementById('addStoryDialog');
+const manualEntry = document.getElementById('manualEntry');
+const detectedStoriesBox = document.getElementById('detectedStories');
+const detectBtn = document.getElementById('detectStoriesBtn');
+const detectStatus = document.getElementById('detectStatus');
+let uploadedText = '';
+let detectedStories = []; // [{title_zh, title_en, body_zh, include: bool}]
+
+document.getElementById('addStoryBtn').onclick = () => dialog.showModal();
+document.getElementById('cancelAdd').onclick = () => resetDialog();
+
+function resetDialog() {
+  dialog.close();
+  document.getElementById('addStoryForm').reset();
+  uploadedText = '';
+  detectedStories = [];
+  detectedStoriesBox.innerHTML = '';
+  manualEntry.style.display = '';
+  detectBtn.style.display = 'none';
+  detectStatus.style.display = 'none';
+}
+
+document.getElementById('fileUpload').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    uploadedText = ev.target.result;
+    document.getElementById('manualBody').value = uploadedText;
+    if (!document.getElementById('manualTitleZh').value) {
+      document.getElementById('manualTitleZh').value = file.name.replace(/\.txt$/i, '');
+    }
+    detectBtn.style.display = 'inline-block';
+  };
+  reader.readAsText(file, 'utf-8');
+});
+
+detectBtn.addEventListener('click', async () => {
+  if (!uploadedText.trim()) return;
+  detectBtn.disabled = true;
+  detectStatus.style.display = 'block';
+  detectStatus.textContent = 'Analyzing file with AI — this can take a minute...';
+  try {
+    const res = await fetch('/api/stories/extract', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ raw_text: uploadedText })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      detectStatus.textContent = err.detail || 'Could not analyze file.';
+      detectBtn.disabled = false;
+      return;
+    }
+    const data = await res.json();
+    detectedStories = (data.stories || []).map(s => ({ ...s, include: true }));
+    renderDetectedStories();
+    manualEntry.style.display = 'none';
+    detectStatus.style.display = 'none';
+  } catch (err) {
+    detectStatus.textContent = 'Could not reach the AI. Check your Ollama connection.';
+  }
+  detectBtn.disabled = false;
+});
+
+function renderDetectedStories() {
+  detectedStoriesBox.innerHTML = `<p class="section-desc">${detectedStories.length} stor${detectedStories.length === 1 ? 'y' : 'ies'} detected — uncheck any you don't want, edit titles if needed.</p>` +
+    detectedStories.map((s, i) => `
+      <div class="detected-story-card">
+        <label class="notif-toggle-row">
+          <input type="checkbox" class="detected-include" data-i="${i}" ${s.include ? 'checked' : ''}>
+          <input type="text" class="detected-title-zh" data-i="${i}" value="${s.title_zh.replace(/"/g, '&quot;')}" placeholder="Chinese title">
+        </label>
+        <input type="text" class="detected-title-en" data-i="${i}" value="${(s.title_en || '').replace(/"/g, '&quot;')}" placeholder="English title">
+        <p class="detected-preview">${s.body_zh.slice(0, 80)}${s.body_zh.length > 80 ? '…' : ''}</p>
+      </div>
+    `).join('') + `<button type="button" id="backToManual" class="secondary-btn">← Edit as one story instead</button>`;
+
+  detectedStoriesBox.querySelectorAll('.detected-include').forEach(cb => {
+    cb.addEventListener('change', () => { detectedStories[cb.dataset.i].include = cb.checked; });
+  });
+  detectedStoriesBox.querySelectorAll('.detected-title-zh').forEach(inp => {
+    inp.addEventListener('input', () => { detectedStories[inp.dataset.i].title_zh = inp.value; });
+  });
+  detectedStoriesBox.querySelectorAll('.detected-title-en').forEach(inp => {
+    inp.addEventListener('input', () => { detectedStories[inp.dataset.i].title_en = inp.value; });
+  });
+  document.getElementById('backToManual').addEventListener('click', () => {
+    detectedStories = [];
+    detectedStoriesBox.innerHTML = '';
+    manualEntry.style.display = '';
+  });
+}
+
+document.getElementById('addStoryForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const level = document.getElementById('dialogLevel').value;
+  const tags = document.getElementById('dialogTags').value;
+
+  if (detectedStories.length > 0) {
+    const selected = detectedStories.filter(s => s.include);
+    if (selected.length === 0) { alert('Select at least one story to add.'); return; }
+    const res = await fetch('/api/stories/bulk', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ level, tags, stories: selected.map(s => ({ title_zh: s.title_zh, title_en: s.title_en, body_zh: s.body_zh })) })
+    });
+    if (res.ok) window.location.reload();
+    return;
+  }
+
+  const body = {
+    level, tags,
+    title_zh: document.getElementById('manualTitleZh').value,
+    title_en: document.getElementById('manualTitleEn').value,
+    body_zh: document.getElementById('manualBody').value,
+  };
+  if (!body.title_zh || !body.body_zh) { alert('Chinese title and text are required.'); return; }
+  const res = await fetch('/api/stories', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  });
+  if (res.ok) window.location.reload();
+});
+</script>
+{% endblock %}

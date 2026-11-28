@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Catalogue — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container">
+  <div class="page-head">
+    <div><h1>Library</h1><p class="page-sub">Graded stories and your own books</p></div>
+    <div class="btn-row">
+      <button id="deleteModeBtn" class="btn btn-danger"><i class="ic ic-trash"></i>Delete</button>
+      <button id="addStoryBtn" class="btn"><i class="ic ic-plus"></i>Add story</button>
+      <button id="importBookBtn" class="btn btn-primary"><i class="ic ic-import"></i>Import EPUB</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-row"><i class="ic ic-search"></i><input type="text" id="searchInput" placeholder="Search books and stories" autocapitalize="off" autocorrect="off"></div>
+    <div id="tagBox" hidden><select id="tagSelect" aria-label="Tag"></select></div>
+  </div>
+  <div class="filters" id="filters"></div>
+  <h2 class="shelf-title" id="bookTitle" hidden>My books</h2>
+  <div class="book-grid" id="bookGrid"></div>
+  <h2 class="shelf-title" id="storyTitle" hidden>Stories</h2>
+  <div class="story-grid" id="storyGrid" style="margin-top:14px"></div>
+</div>
+
+<dialog id="importDialog">
+  <form id="importForm">
+    <h2>Import an EPUB book</h2>
+    <p class="section-desc">Only DRM-free books can be imported. The book is private to your account.</p>
+    <label>EPUB file</label>
+    <input type="file" id="epubFile" accept=".epub,application/epub+zip" required>
+    <label>Level</label>
+    <select id="epubLevel">
+      <option>HSK1</option><option>HSK2</option><option>HSK3</option>
+      <option selected>HSK4</option><option>HSK5</option><option>HSK6</option>
+    </select>
+    <label>Tags (comma-separated)</label>
+    <input id="epubTags">
+    <p class="section-desc" id="importStatus" style="margin:12px 0 0"></p>
+    <div class="dialog-actions">
+      <button type="button" id="cancelImport" class="btn">Cancel</button>
+      <button type="submit" id="submitImport">Import</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="addStoryDialog">
+  <form id="addStoryForm">
+    <h2>Add a story</h2>
+    <p class="section-desc">Stories you add are private to your account.</p>
+    <label>Level</label>
+    <select name="level" id="dialogLevel">
+      <option>HSK1</option><option>HSK2</option><option>HSK3</option>
+      <option>HSK4</option><option>HSK5</option><option>HSK6</option>
+    </select>
+    <label>Tags (comma-separated)</label>
+    <input name="tags" id="dialogTags">
+
+    <label>Upload a .txt file (optional)</label>
+    <input type="file" id="fileUpload" accept=".txt">
+    <button type="button" id="detectStoriesBtn" class="secondary-btn" style="display:none; margin-top:8px;">
+      <i class="ic ic-sparkles"></i>Detect stories with AI
+    </button>
+    <p id="detectStatus" class="section-desc" style="display:none;"></p>
+
+    <div id="manualEntry">
+      <label>Chinese title</label>
+      <input name="title_zh" id="manualTitleZh">
+      <label>English title (optional)</label>
+      <input name="title_en" id="manualTitleEn">
+      <label>Chinese text</label>
+      <textarea name="body_zh" id="manualBody" rows="10" placeholder="Paste text here, or upload a .txt file above and click Detect"></textarea>
+    </div>
+
+    <div id="detectedStories" class="detected-stories"></div>
+
+    <div class="dialog-actions">
+      <button type="button" id="cancelAdd" class="btn">Cancel</button>
+      <button type="submit" id="submitStoryBtn">Add story</button>
+    </div>
+  </form>
+</dialog>
+
+</main>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+
+<script>
+let allStories = [];
+let allBooks = [];
+let downloaded = new Set();
+const bookGrid = document.getElementById('bookGrid');
+let activeLevel = 'all';
+let activeTag = 'all';
+const grid = document.getElementById('storyGrid');
+const filters = document.getElementById('filters');
+const tagSelect = document.getElementById('tagSelect');
+tagSelect.addEventListener('change', () => { activeTag = tagSelect.value; applyFilters(); });
+const searchInput = document.getElementById('searchInput');
+
+let deleteMode = false;
+const deleteModeBtn = document.getElementById('deleteModeBtn');
+deleteModeBtn.addEventListener('click', () => {
+  deleteMode = !deleteMode;
+  grid.classList.toggle('delete-mode', deleteMode);
+  bookGrid.classList.toggle('delete-mode', deleteMode);
+  deleteModeBtn.classList.toggle('active', deleteMode);
+  deleteModeBtn.innerHTML = deleteMode ? '<i class="ic ic-check"></i>Done' : '<i class="ic ic-trash"></i>Delete';
+});
+
+function applyFilters() {
+  const q = searchInput.value.trim().toLowerCase();
+  const matches = (item, titles) =>
+    (activeLevel === 'all' || item.level === activeLevel) &&
+    (activeTag === 'all' || (item.tags || '').split(',').map(t => t.trim()).includes(activeTag)) &&
+    (!q || titles.some(t => (t || '').toLowerCase().includes(q)));
+  render(
+    allStories.filter(s => !s.book_id && matches(s, [s.title_zh, s.title_en])),
+    allBooks.filter(b => matches(b, [b.title, b.author]))
+  );
+}
+searchInput.addEventListener('input', applyFilters);
+
+async function remove(url, name, kind) {
+  if (!confirm(`Delete "${name}"? This also removes your reading progress for ${kind}. This can't be undone.`)) return;
+  const res = await fetch(url, { method: 'DELETE' });
+  if (res.ok) await load();
+  else alert(await UI.detail(res, 'Could not delete this.'));
+}
+
+function render(stories, books) {
+  document.getElementById('bookTitle').hidden = !books.length;
+  document.getElementById('storyTitle').hidden = !books.length;
+  bookGrid.innerHTML = books.map(b => `
+    <a class="book" href="book.html?id=${b.id}" data-id="${b.id}">
+      ${bookCover(b.title)}
+      <span class="delete-overlay"><i class="ic ic-trash"></i>Delete</span>
+      <span class="book-title">${esc(b.title)}</span>
+      <div class="progress-bar"><span style="width:${Math.round(b.progress * 100)}%"></span></div>
+      <span class="book-meta">${esc(b.level)} · ${b.chapter_count} chapter${b.chapter_count === 1 ? '' : 's'} · ${Math.round(b.progress * 100)}%</span>
+    </a>`).join('');
+
+  grid.innerHTML = stories.map(s => `
+    <a class="story-card" href="read.html?id=${s.id}" data-id="${s.id}">
+      <div class="badge-row"><span class="level-badge">${esc(s.level)}</span>${s.private ? '<span class="badge"><i class="ic ic-lock"></i>Private</span>' : ''}${downloaded.has(s.id) ? '<span class="badge down" title="Available offline"><i class="ic ic-download"></i>Saved</span>' : ''}</div>
+      <h3>${esc(s.title_zh)}</h3>
+      <p class="title-en">${esc(s.title_en)}</p>
+      <div class="story-meta">
+        <span class="status status-${esc(s.status)}">${esc(s.status)}</span>
+        ${s.best_score !== null ? `<span class="score">${Math.round(s.best_score * 100)}%</span>` : ''}
+      </div>
+      <span class="delete-overlay"><i class="ic ic-trash"></i>Delete</span>
+    </a>
+  `).join('') || '<p class="empty">No stories match.</p>';
+
+  grid.querySelectorAll('.story-card').forEach(card => card.addEventListener('click', (e) => {
+    if (!deleteMode) return;
+    e.preventDefault();
+    const story = allStories.find(s => String(s.id) === card.dataset.id);
+    remove(`/api/stories/${card.dataset.id}`, story ? story.title_zh : 'this story', 'it');
+  }));
+  bookGrid.querySelectorAll('.book').forEach(card => card.addEventListener('click', (e) => {
+    if (!deleteMode) return;
+    e.preventDefault();
+    const book = allBooks.find(b => String(b.id) === card.dataset.id);
+    remove(`/api/books/${card.dataset.id}`, book ? book.title : 'this book', 'every chapter');
+  }));
+}
+
+function chips(box, values, allLabel, current, onPick) {
+  box.innerHTML = [['all', allLabel], ...values.map(v => [v, v])].map(([v, label]) =>
+    `<button class="filter-btn${v === current ? ' active' : ''}" data-v="${esc(v)}">${esc(label)}</button>`).join('');
+  box.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    box.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+    onPick(btn.dataset.v);
+    applyFilters();
+  }));
+}
+
+async function load() {
+  const getJson = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(); return r.json(); };
+  let stories, books;
+  try {
+    [stories, books] = await Promise.all([getJson('/api/stories'), getJson('/api/books').catch(() => [])]);
+  } catch (e) {
+    grid.innerHTML = "<p class=\"empty\">Can't reach your server, and the library hasn't been saved on this device yet.</p>";
+    return;
+  }
+  allStories = stories; allBooks = books;
+  downloaded = window.Offline ? await Offline.downloadedStoryIds() : new Set();
+  const everything = [...books, ...stories.filter(s => !s.book_id)];
+  const levels = [...new Set(everything.map(s => s.level))].sort();
+  const tags = [...new Set(everything.flatMap(s => (s.tags || '').split(',').map(t => t.trim()).filter(Boolean)))].sort();
+  if (!levels.includes(activeLevel)) activeLevel = 'all';
+  if (!tags.includes(activeTag)) activeTag = 'all';
+  chips(filters, levels, 'All levels', activeLevel, (v) => { activeLevel = v; });
+  document.getElementById('tagBox').hidden = !tags.length;
+  tagSelect.innerHTML = '<option value="all">All tags</option>' + tags.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  tagSelect.value = activeTag;
+  applyFilters();
+}
+load();
+
+// ================= Import EPUB =================
+const importDialog = document.getElementById('importDialog');
+const importStatus = document.getElementById('importStatus');
+document.getElementById('importBookBtn').onclick = () => { importStatus.textContent = ''; importDialog.showModal(); };
+document.getElementById('cancelImport').onclick = () => { importDialog.close(); document.getElementById('importForm').reset(); };
+document.getElementById('importForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const file = document.getElementById('epubFile').files[0];
+  if (!file) return;
+  if (file.size > 80 * 1024 * 1024) { importStatus.textContent = 'That file is larger than 80 MB.'; return; }
+  const form = new FormData();
+  form.append('file', file, file.name);
+  form.append('level', document.getElementById('epubLevel').value);
+  form.append('tags', document.getElementById('epubTags').value);
+  const button = document.getElementById('submitImport');
+  button.disabled = true;
+  importStatus.className = 'section-desc';
+  importStatus.textContent = 'Importing… large books take a little while.';
+  try {
+    const res = await fetch('/api/books/import', { method: 'POST', body: form });
+    if (!res.ok) throw new Error(await UI.detail(res, 'Could not import that book.'));
+    const book = await res.json();
+    location.href = `book.html?id=${book.id}`;
+  } catch (err) {
+    importStatus.className = 'error';
+    importStatus.textContent = err.message;
+  }
+  button.disabled = false;
+});
+
+// ================= Add story dialog =================
+const dialog = document.getElementById('addStoryDialog');
+const manualEntry = document.getElementById('manualEntry');
+const detectedStoriesBox = document.getElementById('detectedStories');
+const detectBtn = document.getElementById('detectStoriesBtn');
+const detectStatus = document.getElementById('detectStatus');
+let uploadedText = '';
+let detectedStories = []; // [{title_zh, title_en, body_zh, include: bool}]
+
+document.getElementById('addStoryBtn').onclick = () => dialog.showModal();
+document.getElementById('cancelAdd').onclick = () => resetDialog();
+
+function resetDialog() {
+  dialog.close();
+  document.getElementById('addStoryForm').reset();
+  uploadedText = '';
+  detectedStories = [];
+  detectedStoriesBox.innerHTML = '';
+  manualEntry.style.display = '';
+  detectBtn.style.display = 'none';
+  detectStatus.style.display = 'none';
+}
+
+document.getElementById('fileUpload').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    uploadedText = ev.target.result;
+    document.getElementById('manualBody').value = uploadedText;
+    if (!document.getElementById('manualTitleZh').value) {
+      document.getElementById('manualTitleZh').value = file.name.replace(/\.txt$/i, '');
+    }
+    detectBtn.style.display = 'inline-block';
+  };
+  reader.readAsText(file, 'utf-8');
+});
+
+detectBtn.addEventListener('click', async () => {
+  if (!uploadedText.trim()) return;
+  detectBtn.disabled = true;
+  detectStatus.style.display = 'block';
+  detectStatus.textContent = 'Analyzing file with AI — this can take a minute...';
+  try {
+    const res = await fetch('/api/stories/extract', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ raw_text: uploadedText })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      detectStatus.textContent = err.detail || 'Could not analyze file.';
+      detectBtn.disabled = false;
+      return;
+    }
+    const data = await res.json();
+    detectedStories = (data.stories || []).map(s => ({ ...s, include: true }));
+    renderDetectedStories();
+    manualEntry.style.display = 'none';
+    detectStatus.style.display = 'none';
+  } catch (err) {
+    detectStatus.textContent = 'Could not reach the AI. Check your Ollama connection.';
+  }
+  detectBtn.disabled = false;
+});
+
+function renderDetectedStories() {
+  detectedStoriesBox.innerHTML = `<p class="section-desc">${detectedStories.length} stor${detectedStories.length === 1 ? 'y' : 'ies'} detected — uncheck any you don't want, edit titles if needed.</p>` +
+    detectedStories.map((s, i) => `
+      <div class="detected-story-card">
+        <label class="notif-toggle-row">
+          <input type="checkbox" class="detected-include" data-i="${i}" ${s.include ? 'checked' : ''}>
+          <input type="text" class="detected-title-zh" data-i="${i}" value="${esc(s.title_zh)}" placeholder="Chinese title">
+        </label>
+        <input type="text" class="detected-title-en" data-i="${i}" value="${esc(s.title_en)}" placeholder="English title">
+        <p class="detected-preview">${esc(s.body_zh.slice(0, 80))}${s.body_zh.length > 80 ? '…' : ''}</p>
+      </div>
+    `).join('') + `<button type="button" id="backToManual" class="secondary-btn">← Edit as one story instead</button>`;
+
+  detectedStoriesBox.querySelectorAll('.detected-include').forEach(cb => {
+    cb.addEventListener('change', () => { detectedStories[cb.dataset.i].include = cb.checked; });
+  });
+  detectedStoriesBox.querySelectorAll('.detected-title-zh').forEach(inp => {
+    inp.addEventListener('input', () => { detectedStories[inp.dataset.i].title_zh = inp.value; });
+  });
+  detectedStoriesBox.querySelectorAll('.detected-title-en').forEach(inp => {
+    inp.addEventListener('input', () => { detectedStories[inp.dataset.i].title_en = inp.value; });
+  });
+  document.getElementById('backToManual').addEventListener('click', () => {
+    detectedStories = [];
+    detectedStoriesBox.innerHTML = '';
+    manualEntry.style.display = '';
+  });
+}
+
+document.getElementById('addStoryForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const level = document.getElementById('dialogLevel').value;
+  const tags = document.getElementById('dialogTags').value;
+
+  if (detectedStories.length > 0) {
+    const selected = detectedStories.filter(s => s.include);
+    if (selected.length === 0) { alert('Select at least one story to add.'); return; }
+    const res = await fetch('/api/stories/bulk', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ level, tags, stories: selected.map(s => ({ title_zh: s.title_zh, title_en: s.title_en, body_zh: s.body_zh })) })
+    });
+    if (res.ok) window.location.reload();
+    else alert(await UI.detail(res, 'Could not add the story.'));
+    return;
+  }
+
+  const body = {
+    level, tags,
+    title_zh: document.getElementById('manualTitleZh').value,
+    title_en: document.getElementById('manualTitleEn').value,
+    body_zh: document.getElementById('manualBody').value,
+  };
+  if (!body.title_zh || !body.body_zh) { alert('Chinese title and text are required.'); return; }
+  const res = await fetch('/api/stories', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  });
+  if (res.ok) window.location.reload();
+    else alert(await UI.detail(res, 'Could not add the story.'));
+});
+</script>
+
+</body>
+</html>

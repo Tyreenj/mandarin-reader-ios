@@ -1,0 +1,26 @@
+{
+  "name": "mandarin-reader-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native iPad/iPhone app shell for Mandarin Reader (Capacitor)",
+  "scripts": {
+    "ios:add": "cap add ios && node scripts/patch-ios.mjs",
+    "ios:sync": "cap sync ios && node scripts/patch-ios.mjs",
+    "ios:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "^7.0.1",
+    "@capacitor-community/text-to-speech": "^6.1.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.0",
+    "@capacitor/preferences": "^7.0.0",
+    "@capacitor/share": "^7.0.4",
+    "@capacitor/status-bar": "^7.0.6",
+    "hanzi-writer": "^3.7.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

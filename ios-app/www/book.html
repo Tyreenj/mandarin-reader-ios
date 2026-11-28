@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Book — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container">
+  <a href="catalogue.html" class="back-link"><i class="ic ic-back"></i>Library</a>
+  <div class="book-header">
+    <div id="bookCover"></div>
+    <div>
+      <div><h1 id="bookName"></h1><p class="page-sub" id="bookAuthor"></p></div>
+      <div class="progress-bar"><span id="bookProgress"></span></div>
+      <p class="section-desc" id="bookStats" style="margin:0"></p>
+      <div class="btn-row">
+        <a class="btn btn-primary" id="continueBtn" hidden></a>
+        <button class="btn" id="downloadBtn" hidden><i class="ic ic-download"></i>Download for offline</button>
+        <button class="btn btn-danger" id="deleteBtn" hidden><i class="ic ic-trash"></i>Delete book</button>
+      </div>
+      <p class="section-desc" id="downloadStatus" style="margin:0"></p>
+    </div>
+  </div>
+  <ol class="chapter-list" id="chapters"></ol>
+</div>
+
+</main>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+<script src="js/difficulty.js"></script>
+
+<script>
+const bookId = Number(new URLSearchParams(location.search).get('id'));
+const $ = (id) => document.getElementById(id);
+let book = null;
+
+async function load() {
+  const res = await fetch(`/api/books/${bookId}`);
+  if (!res.ok) throw new Error(await UI.detail(res, 'Could not load this book.'));
+  book = await res.json();
+  const saved = await Offline.downloadedStoryIds();
+  document.title = book.title + ' — Mandarin Reader';
+  $('bookName').textContent = book.title;
+  $('bookCover').innerHTML = bookCover(book.title);
+  $('bookAuthor').textContent = [book.author, book.level, 'Private to you'].filter(Boolean).join(' · ');
+  $('bookProgress').style.width = Math.round(book.progress * 100) + '%';
+  const offlineCount = book.chapters.filter((c) => saved.has(c.id)).length;
+  $('bookStats').textContent = `${book.finished_count} of ${book.chapter_count} chapters finished · ${Math.round(book.progress * 100)}% read` +
+    (offlineCount ? ` · ${offlineCount === book.chapter_count ? 'all' : offlineCount} saved for offline` : '');
+  const go = $('continueBtn');
+  go.hidden = !book.continue_id;
+  go.href = `read.html?id=${book.continue_id}`;
+  go.innerHTML = `<i class="ic ic-book"></i>${book.started ? 'Continue reading' : 'Start reading'}`;
+  $('downloadBtn').hidden = $('deleteBtn').hidden = false;
+  $('chapters').innerHTML = book.chapters.map((c, i) => `
+    <li class="${book.started && c.id === book.continue_id ? 'current' : ''}">
+      <a href="read.html?id=${c.id}">
+        <span class="n">${i + 1}</span><span class="t">${esc(c.title)}</span>
+        <span class="meta">${saved.has(c.id) ? '<span class="badge down" title="Saved for offline"><i class="ic ic-download"></i></span>' : ''}${
+          c.status === 'finished' ? '<span class="status status-finished">finished</span>'
+            : c.status === 'reading' ? `<span class="status status-reading">${Math.round(c.scroll_position * 100)}%</span>` : `${c.length} chars`}</span>
+      </a>
+      <button type="button" class="icon-btn" data-i="${i}" title="How hard is this chapter?" aria-label="How hard is this chapter?"><i class="ic ic-difficulty"></i></button>
+    </li>`).join('');
+  $('chapters').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => difficulty(book.chapters[b.dataset.i], b)));
+}
+
+async function difficulty(chapter, button) {
+  button.disabled = true;
+  try {
+    // download=1: looking at the difficulty shouldn't mark the chapter as being read
+    const res = await fetch(`/api/stories/${chapter.id}?download=1`);
+    if (!res.ok) throw new Error(await UI.detail(res, 'Could not load that chapter.'));
+    Difficulty.open(chapter.title, (await res.json()).segmented);
+  } catch (e) { UI.toast("Can't load that chapter. Connect to your server or download the book first."); }
+  button.disabled = false;
+}
+
+$('downloadBtn').addEventListener('click', async () => {
+  const button = $('downloadBtn'), status = $('downloadStatus');
+  button.disabled = true;
+  try {
+    const result = await Offline.download({ bookId }, (done, total, label) => {
+      status.textContent = `${label} ${total > 1 ? Math.round((done / total) * 100) + '%' : ''}`;
+    });
+    await load();
+    status.textContent = result.failed
+      ? `${result.failed} item(s) couldn't be downloaded. Try again.`
+      : 'Saved. You can read this book without your server.';
+  } catch (e) { status.textContent = e.message && !e.message.startsWith('4') ? e.message : "Couldn't download. Check your server connection."; }
+  button.disabled = false;
+});
+
+$('deleteBtn').addEventListener('click', async () => {
+  if (!confirm(`Delete "${book.title}" and your reading progress for it? This can't be undone.`)) return;
+  const res = await fetch(`/api/books/${bookId}`, { method: 'DELETE' });
+  if (res.ok) location.replace('catalogue.html');
+  else alert(await UI.detail(res, 'Could not delete this book.'));
+});
+
+load().catch((e) => {
+  $('chapters').innerHTML = `<li><p class="error" style="padding:0 16px">${esc(['Failed to fetch', 'Load failed'].includes(e.message)
+    ? "Can't reach your server, and this book hasn't been saved on this device." : e.message)}</p></li>`;
+});
+</script>
+
+</body>
+</html>

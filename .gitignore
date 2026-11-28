@@ -1,5 +1,9 @@
+# Secrets and local data - never commit these
+.env
+/data/
+/data-local/
+.venv-local/
+
+__pycache__/
+*.pyc
 node_modules/
-ios/
-build/
-Payload/
-*.ipa

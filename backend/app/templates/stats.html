@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Stats — Mandarin Reader{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>Your Progress</h1>
+  <div class="stats-cards" id="statsCards"></div>
+
+  <h3 class="section-label" style="margin-top:32px;">New words tracked (last 30 days)</h3>
+  <div class="chart-wrap"><canvas id="wordsChart"></canvas></div>
+
+  <h3 class="section-label" style="margin-top:32px;">Finished stories by level</h3>
+  <div class="chart-wrap"><canvas id="levelChart"></canvas></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/vendor/chart.umd.js?v={{ static_version }}"></script>
+<script>
+fetch('/api/stats').then(async r => {
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new Error(err.detail || `Request failed (${r.status})`);
+  }
+  return r.json();
+}).then(s => {
+  document.getElementById('statsCards').innerHTML = `
+    <div class="stat-card"><span class="stat-num">${s.reading_streak_days}</span><span class="stat-label">day streak</span></div>
+    <div class="stat-card"><span class="stat-num">${s.words_known}</span><span class="stat-label">words known</span></div>
+    <div class="stat-card"><span class="stat-num">${s.words_learning}</span><span class="stat-label">words learning</span></div>
+    <div class="stat-card"><span class="stat-num">${s.stories_finished}</span><span class="stat-label">stories finished</span></div>
+  `;
+
+  if (typeof Chart === 'undefined') {
+    document.querySelectorAll('.chart-wrap').forEach(el => {
+      el.innerHTML = '<p class="empty">Chart library failed to load (check internet access to cdnjs.cloudflare.com).</p>';
+    });
+    return;
+  }
+
+  const ctx1 = document.getElementById('wordsChart');
+  if (s.daily_new_words && s.daily_new_words.length > 0) {
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: s.daily_new_words.map(d => d.date.slice(5)),
+        datasets: [{ label: 'New words', data: s.daily_new_words.map(d => d.count), backgroundColor: '#B23A2E' }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+  } else {
+    ctx1.closest('.chart-wrap').innerHTML = '<p class="empty">No new words tracked in the last 30 days yet.</p>';
+  }
+
+  const levels = Object.keys(s.stories_by_level || {});
+  const ctx2 = document.getElementById('levelChart');
+  if (levels.length > 0) {
+    new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: levels,
+        datasets: [{ label: 'Stories finished', data: levels.map(l => s.stories_by_level[l]), backgroundColor: '#4F7566' }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+  } else {
+    ctx2.closest('.chart-wrap').innerHTML = '<p class="empty">No stories finished yet.</p>';
+  }
+}).catch(err => {
+  console.error('[stats] failed:', err);
+  document.getElementById('statsCards').innerHTML = `<p class="error">Could not load stats: ${err.message}</p>`;
+});
+</script>
+{% endblock %}

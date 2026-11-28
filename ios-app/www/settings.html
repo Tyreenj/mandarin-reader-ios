@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Settings — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container narrow">
+  <div class="page-head"><div><h1>Settings</h1><p class="page-sub">Signed in as <span class="js-username"></span></p></div></div>
+
+  <h2 class="section-label">Appearance</h2>
+  <div class="group">
+    <div class="setting-row">
+      <span>Theme<small>Auto follows the iPad's light or dark setting</small></span>
+      <div class="segmented" id="appearance">
+        <button type="button" data-v="system">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-label">Read aloud</h2>
+  <div class="group">
+    <div id="voiceRows"></div>
+    <div class="setting-row"><span>Speed</span><select id="rateSelect" aria-label="Speed"><option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option><option value="1.2">1.2×</option></select></div>
+    <div class="setting-row"><span id="voiceStatus" class="notif-status">Checking for the natural voice…</span>
+      <button type="button" class="btn" id="voiceTestBtn"><i class="ic ic-speaker"></i>Test voice</button></div>
+  </div>
+
+  <h2 class="section-label">Offline</h2>
+  <div class="notif-panel">
+    <p class="section-desc" style="margin:0">What you open is saved on this device. Download everything to study away from your server; reviews and reading positions sync when you're back.</p>
+    <div class="btn-row">
+      <button type="button" id="downloadAllBtn" class="btn btn-primary"><i class="ic ic-download"></i>Download everything</button>
+      <button type="button" id="syncBtn">Sync now</button>
+      <button type="button" id="clearBtn">Remove downloads</button>
+    </div>
+    <div class="progress-bar hidden" id="downloadBar"><span></span></div>
+    <span id="offlineStatus" class="notif-status"></span>
+  </div>
+
+  <h2 class="section-label">Vocabulary</h2>
+  <div class="group">
+    <div class="setting-row"><span>Import &amp; export<small>Word lists, Anki and CSV backups</small></span><a class="btn" href="words.html?tab=io">Open</a></div>
+  </div>
+
+  <h2 class="section-label">Notifications</h2>
+  <div class="group">
+    <div class="setting-row"><span id="pushStatus" class="notif-status"></span><button type="button" class="btn" id="enablePushBtn"><i class="ic ic-bell"></i>Enable on this device</button></div>
+    <div class="setting-row">
+      <label class="notif-toggle-row" style="width:auto">Daily reminder</label>
+      <span class="btn-row"><input type="time" id="dailyReminderTime" value="09:00" aria-label="Reminder time"><label class="toggle-hit"><input type="checkbox" class="toggle" id="dailyReminderToggle" aria-label="Daily reminder"></label></span>
+    </div>
+    <div class="setting-row"><label>Alert me about due vocabulary reviews<input type="checkbox" class="toggle" id="dueWordsToggle"></label></div>
+    <div class="setting-row"><span class="notif-status">Reminders are refreshed each time you open the app.</span>
+      <span class="btn-row"><button type="button" class="btn" id="testNotifBtn">Send test</button><button type="button" class="btn btn-primary" id="saveNotifBtn">Save</button></span></div>
+  </div>
+
+  <h2 class="section-label">Colours</h2>
+  <div class="card">
+    <p class="section-desc">Start from a palette, then fine-tune any colour. Backgrounds and text colours apply in light mode; dark mode keeps your accent colours.</p>
+    <div class="preset-row" id="presetRow"></div>
+    <h3>Backgrounds &amp; text</h3>
+    <div class="theme-grid" id="themeGridBase"></div>
+    <h3>Accents</h3>
+    <div class="theme-grid" id="themeGridAccent"></div>
+    <h3>Preview</h3>
+    <div class="story-card" style="max-width:280px;">
+      <div class="badge-row"><span class="level-badge">HSK2</span></div>
+      <h3>示例故事</h3>
+      <p class="title-en">Example Story</p>
+      <div class="story-meta"><span class="status status-reading">reading</span></div>
+    </div>
+    <div class="theme-actions">
+      <button type="button" class="btn btn-primary" id="saveThemeBtn">Save</button>
+      <button type="button" class="btn" id="resetThemeBtn">Reset to default</button>
+    </div>
+  </div>
+
+  <div id="installSection" class="hidden">
+    <h2 class="section-label">This install</h2>
+    <div class="group">
+      <div class="setting-row"><span>Stops opening on<small id="installWhen"></small></span></div>
+      <div class="setting-row"><span class="notif-status">Refresh it with your sideloading tool before then, using the same Apple ID. Don’t delete the app: that erases what it has saved on this iPad. With notifications enabled, you’re reminded the day before.</span></div>
+    </div>
+  </div>
+
+  <h2 class="section-label">Server</h2>
+  <div class="group">
+    <div class="setting-row"><span>Connected to<small id="serverLabel"></small></span><a class="btn" href="server.html">Change</a></div>
+  </div>
+
+  <h2 class="section-label">AI (Ollama)</h2>
+  <div class="notif-panel">
+    <p class="section-desc" style="margin:0">Address of Ollama as seen from the <em>server</em> (not from this iPad).</p>
+    <label class="field">Ollama host<input type="text" id="aiHost" placeholder="http://192.168.1.10:11434" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></label>
+    <label class="field">Model<input type="text" id="aiModel" list="aiModels" placeholder="qwen2.5:7b" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <datalist id="aiModels"></datalist>
+    <div class="btn-row">
+      <button id="aiTestBtn" type="button">Test connection</button>
+      <button id="aiSaveBtn" type="button">Save</button>
+      <button id="aiResetBtn" type="button">Reset to default</button>
+    </div>
+    <span id="aiStatus" class="notif-status"></span>
+  </div>
+</div>
+
+</main>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+
+<script>
+const BASE_FIELDS = [
+  { key: "paper", label: "Background" },
+  { key: "paper_raised", label: "Cards / surfaces" },
+  { key: "ink", label: "Text" },
+];
+const ACCENT_FIELDS = [
+  { key: "seal", label: "Primary accent" },
+  { key: "jade", label: "Success accent" },
+  { key: "amber", label: "Secondary accent" },
+];
+
+const PRESETS = [
+  { name: "Ink & Paper", theme: { paper: "#F2F0E6", paper_raised: "#FBFAF5", ink: "#22252B", seal: "#B23A2E", jade: "#4F7566", amber: "#B8863B" } },
+  { name: "Jade Garden", theme: { paper: "#EEF3EC", paper_raised: "#FAFCF9", ink: "#1F2B23", seal: "#A6473C", jade: "#3B7A5A", amber: "#B08D2E" } },
+  { name: "Twilight Study", theme: { paper: "#EDEFF3", paper_raised: "#F9FAFC", ink: "#1E2433", seal: "#8C3A4B", jade: "#3E6E71", amber: "#B8973F" } },
+  { name: "Autumn Ink", theme: { paper: "#F5EFE4", paper_raised: "#FCF9F2", ink: "#2B241C", seal: "#C1502E", jade: "#6E7A45", amber: "#C68A2E" } },
+];
+
+let currentTheme = {};
+
+function fieldRow(f) {
+  const val = currentTheme[f.key];
+  return `
+    <div class="theme-field">
+      <label>${f.label}</label>
+      <div class="theme-field-row">
+        <div class="swatch-wrap">
+          <input type="color" data-key="${f.key}" value="${val}">
+        </div>
+        <span class="theme-hex">${val}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderGrids() {
+  document.getElementById('themeGridBase').innerHTML = BASE_FIELDS.map(fieldRow).join('');
+  document.getElementById('themeGridAccent').innerHTML = ACCENT_FIELDS.map(fieldRow).join('');
+  document.querySelectorAll('input[type="color"]').forEach(input => {
+    input.addEventListener('input', () => {
+      const key = input.dataset.key;
+      currentTheme[key] = input.value;
+      input.closest('.theme-field-row').querySelector('.theme-hex').textContent = input.value;
+      applyTheme(currentTheme);
+      highlightActivePreset();
+    });
+  });
+}
+
+function renderPresets() {
+  document.getElementById('presetRow').innerHTML = PRESETS.map((p, i) => `
+    <button class="preset-swatch" data-index="${i}" title="${p.name}">
+      <span class="preset-dots">
+        <span style="background:${p.theme.paper}"></span>
+        <span style="background:${p.theme.seal}"></span>
+        <span style="background:${p.theme.jade}"></span>
+        <span style="background:${p.theme.amber}"></span>
+      </span>
+      <span class="preset-name">${p.name}</span>
+    </button>
+  `).join('');
+  document.querySelectorAll('.preset-swatch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentTheme = { ...PRESETS[btn.dataset.index].theme };
+      renderGrids();
+      applyTheme(currentTheme);
+      highlightActivePreset();
+    });
+  });
+}
+
+function highlightActivePreset() {
+  document.querySelectorAll('.preset-swatch').forEach((btn, i) => {
+    const matches = Object.entries(PRESETS[i].theme).every(([k, v]) => currentTheme[k]?.toLowerCase() === v.toLowerCase());
+    btn.classList.toggle('active', matches);
+  });
+}
+
+function applyTheme(theme) {
+  Theme.setCustom({ ...theme });
+}
+
+fetch('/api/settings').then(r => r.json()).then(data => {
+  currentTheme = { ...data.theme };
+  renderPresets();
+  renderGrids();
+  applyTheme(currentTheme);
+  highlightActivePreset();
+}).catch(() => {});
+
+document.getElementById('saveThemeBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('saveThemeBtn');
+  btn.textContent = 'Saving...'; btn.disabled = true;
+  const res = await fetch('/api/settings', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(currentTheme)
+  });
+  btn.textContent = res.ok ? 'Saved!' : 'Not saved (offline?)';
+  setTimeout(() => { btn.textContent = 'Save'; btn.disabled = false; }, 1200);
+});
+
+document.getElementById('resetThemeBtn').addEventListener('click', async () => {
+  const res = await fetch('/api/settings/reset', { method: 'POST' });
+  if (!res.ok) { UI.toast(await UI.detail(res, 'Could not reset.')); return; }
+  const data = await res.json();
+  currentTheme = { ...data.theme };
+  renderGrids();
+  applyTheme(currentTheme);
+  highlightActivePreset();
+});
+
+// ================= Notifications =================
+const pushStatus = document.getElementById('pushStatus');
+const enablePushBtn = document.getElementById('enablePushBtn');
+
+document.getElementById('serverLabel').textContent = Config.server;
+
+async function refreshPushStatus() {
+  if (!Notify.available()) { pushStatus.textContent = 'Only available in the installed app.'; return; }
+  const p = await Notify.permission(false);
+  pushStatus.textContent = p === 'granted' ? '✓ Enabled on this device'
+    : p === 'denied' ? 'Blocked — enable in iPad Settings → 读中文 → Notifications'
+    : 'Not enabled on this device yet';
+}
+refreshPushStatus();
+
+enablePushBtn.addEventListener('click', async () => {
+  if (!Notify.available()) { alert('Notifications are only available in the installed app.'); return; }
+  const p = await Notify.permission(true);
+  if (p !== 'granted') alert('Notification permission was not granted. You can change this in iPad Settings.');
+  else await Notify.sync();
+  refreshPushStatus();
+});
+
+document.getElementById('testNotifBtn').addEventListener('click', async () => {
+  const lp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+  if (!lp) { alert('Notifications are only available in the installed app.'); return; }
+  if ((await Notify.permission(true)) !== 'granted') { alert('Enable notifications first.'); return; }
+  await lp.schedule({ notifications: [{ id: 1002, title: '读中文', body: 'Test notification — it works! 🎉',
+    schedule: { at: new Date(Date.now() + 3000) } }] });
+  alert('A test notification will appear in a few seconds. Lock the screen or go Home to see it.');
+});
+
+fetch('/api/push/settings').then(r => r.json()).then(s => {
+  document.getElementById('dailyReminderToggle').checked = s.daily_reminder_enabled;
+  document.getElementById('dailyReminderTime').value = s.daily_reminder_time;
+  document.getElementById('dueWordsToggle').checked = s.due_words_alert_enabled;
+});
+
+document.getElementById('saveNotifBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('saveNotifBtn');
+  btn.textContent = 'Saving...'; btn.disabled = true;
+  const saved = await fetch('/api/push/settings', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      daily_reminder_enabled: document.getElementById('dailyReminderToggle').checked,
+      daily_reminder_time: document.getElementById('dailyReminderTime').value,
+      due_words_alert_enabled: document.getElementById('dueWordsToggle').checked,
+    })
+  });
+  await Notify.sync();
+  btn.textContent = saved.ok ? 'Saved!' : 'Not saved (offline?)';
+  setTimeout(() => { btn.textContent = 'Save notification settings'; btn.disabled = false; }, 1200);
+});
+
+// ================= Appearance, offline, voice =================
+(function () {
+  const $ = id => document.getElementById(id);
+  const buttons = [...document.querySelectorAll('#appearance button')];
+  const showMode = () => buttons.forEach(b => b.classList.toggle('active', b.dataset.v === Theme.mode));
+  buttons.forEach(b => b.addEventListener('click', () => { Theme.mode = b.dataset.v; showMode(); }));
+  showMode();
+
+  const bar = $('downloadBar'), status = $('offlineStatus');
+  async function describe(message) {
+    const waiting = await Offline.pending();
+    const saved = (await Offline.downloadedStoryIds()).size;
+    let size = '';
+    try { const e = await navigator.storage.estimate(); size = ` · about ${Math.max(0.1, e.usage / 1048576).toFixed(1)} MB used`; } catch (e) {}
+    status.textContent = (message ? message + ' ' : '') +
+      `${saved} stor${saved === 1 ? 'y/chapter' : 'ies/chapters'} saved${size}. ` +
+      (waiting ? `${waiting} change(s) waiting to sync.` : 'Everything is synced.');
+  }
+  $('downloadAllBtn').addEventListener('click', async () => {
+    const button = $('downloadAllBtn');
+    button.disabled = true; bar.classList.remove('hidden');
+    try {
+      const r = await Offline.download({ all: true }, (done, total, label) => {
+        bar.firstElementChild.style.width = Math.round((done / Math.max(1, total)) * 100) + '%';
+        status.textContent = `${label} ${done}/${total}`;
+      });
+      await describe(r.failed ? `${r.failed} item(s) failed — try again.` : 'Download complete.');
+    } catch (e) {
+      status.textContent = e.message.startsWith('Some changes') ? e.message : "Couldn't download. Check your server connection.";
+    }
+    button.disabled = false; bar.classList.add('hidden');
+  });
+  $('syncBtn').addEventListener('click', async () => {
+    status.textContent = 'Syncing…';
+    const ok = await Offline.flush();
+    await describe(ok ? '' : "Couldn't reach your server.");
+  });
+  $('clearBtn').addEventListener('click', async () => {
+    if (!confirm("Remove the saved copies from this device? Changes waiting to sync are kept.")) return;
+    await Offline.clearDownloads();
+    await describe('Removed.');
+  });
+  describe();
+
+  Speech.settings($('voiceRows')).then(({ server, deviceVoices }) => {
+    $('voiceStatus').textContent = server.available
+      ? `Natural voice ready (${server.model.split('/').pop()}).`
+      : `Natural voice not available: ${server.reason || 'it needs the voice server.'} ` +
+        (deviceVoices.length ? 'Better device voices: iPad Settings → Accessibility → Spoken Content → Voices.' : 'No Chinese voice found on this device yet.');
+  });
+  $('rateSelect').value = String(Speech.rate);
+  $('rateSelect').addEventListener('change', () => { Speech.rate = Number($('rateSelect').value); });
+  $('voiceTestBtn').addEventListener('click', () => Speech.say(Speech.sample));
+})();
+
+(function () {
+  const $ = id => document.getElementById(id);
+  const status = (t) => { $('aiStatus').textContent = t; };
+  const body = () => JSON.stringify({ host: $('aiHost').value.trim(), model: $('aiModel').value.trim() });
+  const hdr = { 'Content-Type': 'application/json' };
+  function load(cfg) { $('aiHost').value = cfg.host; $('aiModel').value = cfg.model; }
+  fetch('/api/settings/ai').then(r => r.json()).then(load).catch(() => {});
+  $('aiTestBtn').addEventListener('click', async () => {
+    status('Testing...');
+    const r = await (await fetch('/api/settings/ai/test', { method: 'POST', headers: hdr, body: body() })).json();
+    if (!r.ok) { status('Failed: ' + (r.error || r.detail)); return; }
+    $('aiModels').innerHTML = r.models.map(m => `<option value="${esc(m)}">`).join('');
+    status(r.model_found ? `Connected. Model found (${r.models.length} installed).`
+      : `Connected, but model not installed. Available: ${r.models.join(', ') || 'none'}`);
+  });
+  $('aiSaveBtn').addEventListener('click', async () => {
+    const res = await fetch('/api/settings/ai', { method: 'POST', headers: hdr, body: body() });
+    status(res.ok ? 'Saved.' : (await res.json()).detail);
+  });
+  $('aiResetBtn').addEventListener('click', async () => {
+    const res = await fetch('/api/settings/ai/reset', { method: 'POST' });
+    if (!res.ok) { status(await UI.detail(res, 'Could not reset.')); return; }
+    load(await res.json());
+    status('Reset to server defaults.');
+  });
+})();
+</script>
+
+</body>
+</html>

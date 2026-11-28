@@ -1,0 +1,14 @@
+{
+  "name": "Mandarin Reader",
+  "short_name": "读中文",
+  "description": "Self-hosted Mandarin graded reader with AI-powered analysis and vocabulary tracking.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#F2F0E6",
+  "theme_color": "#FBFAF5",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

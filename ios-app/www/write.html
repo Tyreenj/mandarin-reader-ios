@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Handwriting — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+<link rel="stylesheet" href="css/writing.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container write-container">
+  <div class="page-head"><div><h1>Handwriting</h1><p class="page-sub">Stroke order, tracing and writing from memory</p></div></div>
+
+  <div class="w-setup" id="wSetup">
+    <label>Practice set
+      <select id="wSource"></select>
+    </label>
+    <label id="wCustomWrap" class="w-hidden">Characters or words
+      <input type="text" id="wCustom" placeholder="e.g. 你好 谢谢 水" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </label>
+    <label class="w-check"><input type="checkbox" class="toggle" id="wShuffle" checked> Shuffle</label>
+    <button class="w-primary" id="wStart">Start</button>
+  </div>
+  <p class="w-status" id="wStatus">Write each character stroke by stroke with your Apple Pencil. Strokes are checked, and must be in the correct order.</p>
+
+  <div class="w-stage w-hidden" id="wStage">
+    <div class="w-board-wrap">
+      <div class="w-board" id="wBoard">
+        <svg class="w-grid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="50" x2="100" y2="50"/><line x1="50" y1="0" x2="50" y2="100"/>
+          <line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/>
+        </svg>
+        <div class="w-host" id="wHost"></div>
+        <svg class="w-nums" id="wNums"></svg>
+      </div>
+    </div>
+
+    <div class="w-info">
+      <h2 id="wWord"></h2>
+      <div class="w-pinyin" id="wPinyin"></div>
+      <div class="w-def" id="wDef"></div>
+      <div class="w-progress" id="wProgress"></div>
+      <div class="w-chips" id="wChips"></div>
+
+      <div class="w-modes" id="wModes">
+        <button data-mode="watch">Watch</button>
+        <button data-mode="trace" class="active">Trace</button>
+        <button data-mode="recall">From memory</button>
+      </div>
+
+      <div class="w-actions">
+        <button class="w-secondary" id="wReplay"><i class="ic ic-play"></i>Replay</button>
+        <button class="w-secondary" id="wHint"><i class="ic ic-hint"></i>Hint</button>
+        <button class="w-secondary" id="wRestart"><i class="ic ic-replay"></i>Start over</button>
+      </div>
+      <div class="w-actions">
+        <button class="w-secondary" id="wPrev">← Previous</button>
+        <button class="w-primary" id="wNext">Next →</button>
+        <button class="w-secondary" id="wFinish">Finish</button>
+      </div>
+
+      <div class="w-feedback" id="wFeedback"></div>
+
+      <div class="w-options">
+        <label><input type="checkbox" class="toggle" id="wNumbers" checked> Stroke numbers</label>
+        <label><input type="checkbox" class="toggle" id="wPencilOnly"> Apple Pencil only (ignore finger)</label>
+        <label>Speed <input type="range" id="wSpeed" min="0.5" max="3" step="0.25" value="1.25"></label>
+      </div>
+      <p class="kbd-hint" style="text-align:left;">
+        <kbd>→</kbd> next · <kbd>←</kbd> previous · <kbd>H</kbd> hint · <kbd>R</kbd> replay · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> watch / trace / memory
+      </p>
+    </div>
+  </div>
+
+  <div class="w-summary w-hidden" id="wSummary">
+    <h2 id="wSumTitle">Session complete</h2>
+    <p class="section-desc" id="wSumSub"></p>
+    <div class="w-sum-grid" id="wSumGrid"></div>
+    <div class="w-actions">
+      <button class="w-primary" id="wAgainWeak">Practice characters I missed</button>
+      <button class="w-secondary" id="wBackSetup">New session</button>
+    </div>
+  </div>
+</div>
+
+</main>
+<script src="js/vendor/hanzi-writer.min.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+<script src="js/writing.js"></script>
+</body>
+</html>

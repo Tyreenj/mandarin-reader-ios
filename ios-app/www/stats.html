@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Stats — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container">
+  <div class="page-head"><div><h1>Progress</h1><p class="page-sub">Your streak, vocabulary and reading</p></div></div>
+  <div class="stats-cards" id="statsCards"></div>
+
+  <h3 class="section-label">New words tracked (last 30 days)</h3>
+  <div class="chart-wrap"><canvas id="wordsChart"></canvas></div>
+
+  <h3 class="section-label">Finished stories and chapters by level</h3>
+  <div class="chart-wrap"><canvas id="levelChart"></canvas></div>
+</div>
+
+</main>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+
+<script src="js/vendor/chart.umd.js"></script>
+<script>
+fetch('/api/stats').then(async r => {
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new Error(err.detail || `Request failed (${r.status})`);
+  }
+  return r.json();
+}).then(s => {
+  document.getElementById('statsCards').innerHTML = `
+    <div class="stat-card"><i class="ic ic-flame"></i><span class="stat-num">${s.reading_streak_days}</span><span class="stat-label">day streak</span></div>
+    <div class="stat-card"><i class="ic ic-check"></i><span class="stat-num">${s.words_known}</span><span class="stat-label">words known</span></div>
+    <div class="stat-card"><i class="ic ic-cards"></i><span class="stat-num">${s.words_learning}</span><span class="stat-label">words learning</span></div>
+    <div class="stat-card"><i class="ic ic-book"></i><span class="stat-num">${s.stories_finished}</span><span class="stat-label">stories &amp; chapters finished</span></div>
+  `;
+
+  if (typeof Chart === 'undefined') {
+    document.querySelectorAll('.chart-wrap').forEach(el => {
+      el.innerHTML = '<p class="empty">Chart library failed to load (check internet access to cdnjs.cloudflare.com).</p>';
+    });
+    return;
+  }
+
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  Chart.defaults.color = css('--ink-soft');
+  Chart.defaults.borderColor = css('--hairline');
+  Chart.defaults.datasets.bar.maxBarThickness = 44;
+  Chart.defaults.datasets.bar.borderRadius = 6;
+  Chart.defaults.aspectRatio = window.innerWidth > 700 ? 2.8 : 1.5;
+
+  const ctx1 = document.getElementById('wordsChart');
+  if (s.daily_new_words && s.daily_new_words.length > 0) {
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: s.daily_new_words.map(d => d.date.slice(5)),
+        datasets: [{ label: 'New words', data: s.daily_new_words.map(d => d.count), backgroundColor: css('--seal') }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+  } else {
+    ctx1.closest('.chart-wrap').innerHTML = '<p class="empty">No new words tracked in the last 30 days yet.</p>';
+  }
+
+  const levels = Object.keys(s.stories_by_level || {});
+  const ctx2 = document.getElementById('levelChart');
+  if (levels.length > 0) {
+    new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: levels,
+        datasets: [{ label: 'Stories finished', data: levels.map(l => s.stories_by_level[l]), backgroundColor: css('--jade') }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+  } else {
+    ctx2.closest('.chart-wrap').innerHTML = '<p class="empty">No stories finished yet.</p>';
+  }
+}).catch(err => {
+  console.error('[stats] failed:', err);
+  document.getElementById('statsCards').innerHTML = `<p class="error">Could not load stats: ${err.message}</p>`;
+});
+</script>
+
+</body>
+</html>

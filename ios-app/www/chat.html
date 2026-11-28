@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Chat — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container chat-container">
+  <div class="page-head">
+    <div><h1>Chat</h1><p class="page-sub">Role-play with 小明, who gently corrects your mistakes</p></div>
+    <select id="chatLevel">
+      <option value="HSK1">HSK1</option>
+      <option value="HSK2" selected>HSK2</option>
+      <option value="HSK3">HSK3</option>
+      <option value="HSK4">HSK4</option>
+      <option value="HSK5">HSK5</option>
+      <option value="HSK6">HSK6</option>
+    </select>
+  </div>
+  <div class="chat-toggles">
+    <label class="notif-toggle-row"><input type="checkbox" class="toggle" id="pinyinToggle" checked> Show pinyin</label>
+    <label class="notif-toggle-row"><input type="checkbox" class="toggle" id="englishToggle" checked> Show English</label>
+    <button id="newScenarioBtn" class="secondary-btn"><i class="ic ic-replay"></i>New scenario</button>
+  </div>
+
+  <p id="scenarioLine" class="scenario-line"></p>
+  <div class="chat-window" id="chatWindow"></div>
+
+  <form id="chatForm" class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="打字聊天..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" required>
+    <button type="submit">Send</button>
+  </form>
+</div>
+
+</main>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+
+<script>
+let history = [];
+const chatWindow = document.getElementById('chatWindow');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+const chatLevel = document.getElementById('chatLevel');
+const scenarioLine = document.getElementById('scenarioLine');
+const pinyinToggle = document.getElementById('pinyinToggle');
+const englishToggle = document.getElementById('englishToggle');
+
+function applyToggles() {
+  chatWindow.classList.toggle('hide-pinyin', !pinyinToggle.checked);
+  chatWindow.classList.toggle('hide-english', !englishToggle.checked);
+  localStorage.setItem('mr_chat_show_pinyin', pinyinToggle.checked);
+  localStorage.setItem('mr_chat_show_english', englishToggle.checked);
+}
+pinyinToggle.checked = localStorage.getItem('mr_chat_show_pinyin') !== 'false';
+englishToggle.checked = localStorage.getItem('mr_chat_show_english') !== 'false';
+pinyinToggle.addEventListener('change', applyToggles);
+englishToggle.addEventListener('change', applyToggles);
+applyToggles();
+
+function addBubble(role, zh, pinyin, en, correction) {
+  const div = document.createElement('div');
+  div.className = `chat-bubble chat-${role}`;
+  let html = `<span class="chat-zh">${esc(zh)}</span>`;
+  if (pinyin) html += `<span class="chat-pinyin">${esc(pinyin)}</span>`;
+  if (en) html += `<span class="chat-en">${esc(en)}</span>`;
+  if (correction) html += `<div class="chat-correction">${esc(correction)}</div>`;
+  if (role === 'assistant' && pinyin) html += sayButton(zh);
+  div.innerHTML = html;
+  chatWindow.appendChild(div);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+async function startScenario() {
+  history = [];
+  chatWindow.innerHTML = '';
+  scenarioLine.textContent = 'Setting up a scenario based on your recent reading...';
+  chatInput.disabled = true;
+  try {
+    const res = await fetch('/api/chat/start', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ level: chatLevel.value })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      scenarioLine.textContent = '';
+      addBubble('assistant', err.detail, '', '');
+      chatInput.disabled = false;
+      return;
+    }
+    const data = await res.json();
+    scenarioLine.textContent = data.scenario_en ? 'Scenario: ' + data.scenario_en : '';
+    addBubble('assistant', data.reply_zh, data.reply_pinyin, data.reply_en);
+    history.push({ role: 'assistant', content_zh: data.reply_zh });
+  } catch (err) {
+    scenarioLine.textContent = '';
+    addBubble('assistant', 'Could not reach the AI. Check your Ollama connection.', '', '');
+  }
+  chatInput.disabled = false;
+  chatInput.focus();
+}
+startScenario();
+
+document.getElementById('newScenarioBtn').addEventListener('click', startScenario);
+chatLevel.addEventListener('change', startScenario);
+
+chatForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const message = chatInput.value.trim();
+  if (!message) return;
+  addBubble('user', message, '', '');
+  chatInput.value = '';
+  chatInput.disabled = true;
+
+  const typing = document.createElement('div');
+  typing.className = 'chat-bubble chat-assistant chat-typing';
+  typing.textContent = '小明正在打字...';
+  chatWindow.appendChild(typing);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+
+  try {
+    const res = await fetch('/api/chat/message', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ history, message, level: chatLevel.value })
+    });
+    typing.remove();
+    if (!res.ok) {
+      const err = await res.json();
+      addBubble('assistant', err.detail, '', '');
+      chatInput.disabled = false;
+      return;
+    }
+    const data = await res.json();
+    addBubble('assistant', data.reply_zh, data.reply_pinyin, data.reply_en, data.correction);
+    history.push({ role: 'user', content_zh: message });
+    history.push({ role: 'assistant', content_zh: data.reply_zh });
+  } catch (err) {
+    typing.remove();
+    addBubble('assistant', 'Could not reach the AI. Check your Ollama connection.', '', '');
+  }
+  chatInput.disabled = false;
+  chatInput.focus();
+});
+</script>
+
+</body>
+</html>

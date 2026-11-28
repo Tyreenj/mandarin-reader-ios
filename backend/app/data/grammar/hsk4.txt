@@ -1,0 +1,132 @@
+// Grammar exercises, HSK4.
+
+== 不但...而且... (递进)
+F: 他不但会唱歌，___会跳舞。 | 而且 | 但是 | 所以 | 虽然 | He can not only sing but also dance.
+F: 这家饭馆___便宜，而且很干净。 | 不但 | 虽然 | 因为 | 如果 | This restaurant is not only cheap but also clean.
+F: 她不仅漂亮，___很聪明。 | 还 | 才 | 就是不 | 比 | She is not only pretty but clever too.
+F: 不但孩子喜欢，___大人也喜欢。 | 连 | 把 | 被 | 离 | Not only do children like it, even adults do.
+O: He not only speaks Chinese but writes it too. | 他/不但会说中文/而且/会写
+O: Not only is it cold, it's also windy. | 不但很冷/而且/风很大
+O: Not only I but also he agrees. | 不但我同意/他/也/同意
+S: This phone is not only cheap but also good. | 这个手机不但便宜，而且很好用。 | 这个手机不但便宜，但是很好用。 | 这个手机便宜不但，很好用而且。
+S: He not only came but also brought a present. | 他不但来了，而且还带了礼物。 | 他不但来了，虽然还带了礼物。 | 他来不但了，带而且礼物了还。
+S: Not only the students but the teacher laughed. | 不但学生笑了，老师也笑了。 | 不但学生笑了，老师但是笑了。 | 学生不但笑了，也老师笑了。
+
+== 只有...才...
+level: HSK4
+en: only if … then
+about: 只有 names the one condition that will do; 才 introduces what then becomes possible. Do not use 就 here. Compare 只要…就…, where the condition is merely enough.
+ex: 只有多练习，才能说得流利。(Only with practice can you speak fluently.)
+ex: 只有他才知道答案。(Only he knows the answer.)
+F: 只有努力工作，___能成功。 | 才 | 就 | 都 | 但 | Only by working hard can you succeed.
+F: ___周末，我才有时间运动。 | 只有 | 只要 | 虽然 | 除了 | Only at weekends do I have time to exercise.
+F: 只有医生同意，你___可以出院。 | 才 | 就是不 | 都 | 又 | You may leave hospital only if the doctor agrees.
+F: ___亲自去看，才能知道真相。 | 只有 | 只要 | 无论 | 即使 | Only by seeing for yourself can you know the truth.
+O: Only if you sleep well will you feel energetic. | 只有睡得好/才/会有精神
+O: Only my mum understands me. | 只有妈妈/才/了解我
+O: Only after the rain stops can we leave. | 只有雨停了/我们/才/能走
+S: Only members may enter. | 只有会员才可以进去。 | 只有会员就可以进去。 | 会员只有可以才进去。
+S: Only by saving can we buy a house. | 只有存钱，我们才能买房子。 | 只要存钱了，我们才买能房子。 | 只有存钱，才我们能买房子。
+S: You'll only get better if you rest. | 只有好好休息，病才能好。 | 只有好好休息，才病能好。 | 好好只有休息，病能才好。
+
+== 无论...都...
+level: HSK4
+en: no matter …
+about: 无论 (or 不管) is followed by something open (a question word, 还是, or A不A), and the result takes 都 or 也: whatever the case, the result holds. A single fixed fact cannot follow 无论.
+ex: 无论天气怎么样，他都去跑步。(Whatever the weather, he goes running.)
+ex: 不管你去不去，我都要去。(I'm going whether you go or not.)
+F: 无论多忙，他___给父母打电话。 | 都 | 才 | 但 | 所以 | However busy he is, he phones his parents.
+F: ___谁问，你都不要说。 | 无论 | 虽然 | 即使不 | 因为 | Don't tell, no matter who asks.
+F: 不管天气___，我们都出发。 | 好不好 | 很好 | 不好 | 太好了 | We set off whether or not the weather is good. # 不管 needs an open choice.
+F: 无论你选哪一个，我___支持你。 | 都 | 就是不 | 才没 | 但 | Whichever you choose, I'll support you.
+O: No matter what he says, I don't believe him. | 无论他说什么/我/都/不相信
+O: However hard it is, we must try. | 无论多难/我们/都/要试试
+O: Whether you like it or not, you must do it. | 不管你喜欢不喜欢/都/得做
+S: No matter where you go, I'll go with you. | 无论你去哪儿，我都跟你去。 | 无论你去北京，我都跟你去。 | 无论你去哪儿，都我跟你去。
+S: Whoever it is, they must queue. | 不管是谁，都要排队。 | 不管是他，都要排队。 | 不管谁是，要都排队。
+S: She gets up at six whether it's a weekday or weekend. | 无论是工作日还是周末，她都六点起床。 | 无论是工作日和周末，她就六点起床。 | 无论是周末，她都六点起床还是。
+
+== 即使...也...
+level: HSK4
+en: even if
+about: 即使 introduces a supposed or extreme case, and 也 says the result stays the same. It differs from 虽然, which introduces something that is actually true.
+ex: 即使下雨，我们也要去。(We'll go even if it rains.)
+ex: 即使你不说，我也知道。(I'd know even if you didn't say.)
+F: 即使很贵，我___要买。 | 也 | 才 | 就是不 | 所以 | I'll buy it even if it's expensive.
+F: ___明天下雪，比赛也不会取消。 | 即使 | 虽然是 | 因为 | 只有 | Even if it snows tomorrow, the match won't be cancelled.
+F: 即使失败了，___没关系。 | 也 | 才 | 但是 | 比 | Even if we fail, it doesn't matter.
+F: ___给我很多钱，我也不干。 | 即使 | 只要 | 因为 | 除了 | I wouldn't do it even for a lot of money.
+O: Even if you are busy, you should eat. | 即使你很忙/也/应该吃饭
+O: Even if he apologises, I won't forgive him. | 即使他道歉/我/也/不会原谅他
+O: I'll finish it even if I have to stay up all night. | 即使不睡觉/我/也/要做完
+S: Even if it's far, I'll walk there. | 即使很远，我也走路去。 | 即使很远，也我走路去。 | 很远即使，我走路也去。
+S: Even if no one comes, we will begin. | 即使没有人来，我们也会开始。 | 即使没有人来，我们才会开始。 | 没有人即使来，也我们会开始。
+S: Even teachers make mistakes sometimes. | 即使是老师，有时候也会犯错。 | 即使是老师，有时候才会犯错。 | 老师即使是，也有时候错犯会。
+
+== 既然...就...
+level: HSK4
+en: since / now that
+about: 既然 introduces a fact both speakers accept, and 就 draws the conclusion or suggestion that follows. 因为 explains a cause; 既然 argues from it.
+ex: 既然你来了，就一起吃饭吧。(Now that you're here, eat with us.)
+ex: 既然不舒服，就早点儿回去休息。(Since you feel unwell, go home and rest early.)
+F: ___你喜欢，就买吧。 | 既然 | 即使 | 虽然 | 只有 | Since you like it, buy it.
+F: 既然答应了，___应该做到。 | 就 | 才 | 但是 | 不管 | Since you promised, you should do it.
+F: ___大家都到了，我们就开始吧。 | 既然 | 无论 | 即使 | 除了 | Now that everyone is here, let's begin.
+F: 既然他不想去，那___算了。 | 就 | 才 | 都不管 | 但 | Since he doesn't want to go, let's forget it.
+O: Since it's raining, let's stay home. | 既然下雨了/我们/就/在家吧
+O: Now that you know, I won't hide it. | 既然你知道了/我/就/不瞒你了
+O: Since you're free, help me. | 既然你有空/就/帮帮我吧
+S: Since you're already here, stay a while. | 你既然来了，就多坐一会儿吧。 | 你既然来了，多就坐一会儿吧。 | 你来了既然，坐就多一会儿。
+S: Since he is busy, don't disturb him. | 既然他很忙，就别打扰他。 | 既然他很忙，别就打扰他。 | 即使他很忙了，打扰别他就。
+S: Since we decided, let's not change it. | 既然决定了，就不要改了。 | 无论决定了，就不要改了。 | 决定既然了，不要就改了。
+
+== 尽管...但是...
+level: HSK4
+en: even though
+about: 尽管 introduces an accepted fact, followed by 但是, 可是 or 还是 for the contrasting result. It is close to 虽然 and a little more emphatic.
+ex: 尽管很累，他还是坚持工作。(Tired as he is, he keeps working.)
+ex: 尽管我解释了很多次，但是他还是不明白。(Though I explained many times, he still didn't understand.)
+F: ___天气很冷，但是他还是去游泳了。 | 尽管 | 只要 | 因为 | 如果 | Even though it was cold, he still went swimming.
+F: 尽管很忙，她___每天学中文。 | 还是 | 所以 | 因为 | 才能不 | Busy as she is, she still studies Chinese daily.
+F: 尽管价格很高，___买的人很多。 | 可是 | 所以 | 因为 | 只要 | Although the price is high, many people buy it.
+F: ___他道歉了，我还是很生气。 | 尽管 | 只有 | 既然就 | 除了 | Even though he apologised, I'm still angry.
+O: Though it's late, he's still working. | 尽管很晚了/他/还是/在工作
+O: Although we lost, we had fun. | 尽管输了/但是/我们很开心
+O: Even though I'm afraid, I want to try. | 尽管害怕/我/还是/想试试
+S: Though she was ill, she still came. | 尽管她病了，但是还是来了。 | 尽管她病了，所以还是来了。 | 她尽管病了，来还是但是。
+S: Although it's hard, I won't give up. | 尽管很难，我也不会放弃。 | 只要很难，我不会放弃了过。 | 很难尽管，我放弃也不会了。
+S: Even though he's rich, he lives simply. | 尽管他很有钱，但是生活很简单。 | 尽管他很有钱，因此生活很简单。 | 他有钱尽管很，生活简单但是。
+
+== 对...来说
+level: HSK4
+en: as far as … is concerned
+about: 对 X 来说 gives the point of view from which something is true: "for X". It usually stands at the start of the sentence or right after the topic.
+ex: 对我来说，汉字很难。(For me, characters are hard.)
+ex: 对学生来说，时间很重要。(For students, time matters.)
+F: ___我来说，这个问题很简单。 | 对 | 从 | 比 | 把 | For me, this question is easy.
+F: 对孩子来___，游戏很重要。 | 说 | 讲话 | 看见 | 过 | For children, play is important.
+F: 对老人___，运动应该适量。 | 来说 | 来了 | 说来 | 的话来 | For elderly people, exercise should be moderate.
+F: 学中文___他来说不太难。 | 对 | 给 | 跟 | 离 | Learning Chinese isn't too hard for him.
+O: For me, family is the most important. | 对我来说/家人/最重要
+O: For beginners, this book is too hard. | 对初学者来说/这本书/太难了
+O: For her, it was a very good chance. | 对她来说/这/是个很好的机会
+S: For us, this is good news. | 对我们来说，这是个好消息。 | 我们对来说，这是个好消息。 | 对来说我们，这是个好消息。
+S: For a student, it's too expensive. | 对一个学生来说，这太贵了。 | 对一个学生说来了，这太贵。 | 一个学生对说来，贵太这了。
+S: Money isn't important to him. | 对他来说，钱不重要。 | 对他来说，钱没重要。 | 他对钱来说不重要的是。
+
+== 反而
+level: HSK4
+en: on the contrary
+about: 反而 introduces a result opposite to what one would expect. It goes before the verb or adjective in the second clause.
+ex: 吃了药，他反而更不舒服了。(After the medicine he felt worse instead.)
+ex: 我帮了他，他反而怪我。(I helped him, and he blamed me for it.)
+F: 雨不但没停，___越下越大了。 | 反而 | 所以 | 因为 | 既然 | The rain didn't stop; instead it got heavier.
+F: 休息了一天，我___觉得更累了。 | 反而 | 因此应该 | 只要 | 无论 | After a day's rest I felt even more tired.
+F: 我提醒他，他___生气了。 | 反而 | 既然 | 除了 | 只有 | I reminded him, and he got angry with me instead.
+F: 价格提高了，买的人___多了。 | 反而 | 虽然 | 即使 | 为了 | The price went up, yet more people bought it.
+O: He worked less but earned more instead. | 他工作少了/钱/反而/挣得多了
+O: The more he explained, I understood even less instead. | 他一解释/我/反而/更糊涂了
+O: Winning made him unhappy instead. | 赢了比赛/他/反而/不高兴 | 他/赢了比赛/反而/不高兴
+S: Instead of thanking me, she complained. | 她不但不感谢我，反而抱怨我。 | 她不但不感谢我，所以抱怨我。 | 她反而不感谢我，不但抱怨我。
+S: After the explanation it was even less clear. | 解释以后反而更不清楚了。 | 解释以后更反而不清楚了。 | 反而解释以后清楚更不了。
+S: Taking a taxi was slower, surprisingly. | 打车反而更慢。 | 打车更慢反而。 | 反打车而更慢了。

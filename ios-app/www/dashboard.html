@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Dashboard — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container">
+  <p class="install-notice hidden" id="installNotice" role="status"></p>
+  <div class="page-head">
+    <div><h1>Hello, <span class="js-username"></span></h1><p class="page-sub" id="today"></p></div>
+  </div>
+
+  <div class="stat-row">
+    <a class="stat-card" href="words.html"><i class="ic ic-clock"></i><span class="stat-num" id="statDue">–</span><span class="stat-label">due for review</span></a>
+    <a class="stat-card" href="stats.html"><i class="ic ic-flame"></i><span class="stat-num" id="statStreak">–</span><span class="stat-label">day streak</span></a>
+    <a class="stat-card" href="words.html?tab=all"><i class="ic ic-check"></i><span class="stat-num" id="statKnown">–</span><span class="stat-label">words known</span></a>
+    <a class="stat-card" href="words.html?tab=all"><i class="ic ic-cards"></i><span class="stat-num" id="statLearning">–</span><span class="stat-label">words learning</span></a>
+  </div>
+
+  <h2 class="section-label" id="continueLabel" hidden>Continue reading</h2>
+  <div id="continue"></div>
+
+  <h2 class="section-label">Study</h2>
+  <div class="tiles">
+    <a class="tile" href="words.html"><span class="tile-icon"><i class="ic ic-cards"></i></span><span><h2>Review words</h2><p id="dueCount">Loading due words…</p></span></a>
+    <a class="tile" href="catalogue.html"><span class="tile-icon jade"><i class="ic ic-library"></i></span><span><h2>Library</h2><p>Your books and graded stories.</p></span></a>
+    <a class="tile" href="write.html"><span class="tile-icon amber"><i class="ic ic-pencil"></i></span><span><h2>Handwriting</h2><p>Stroke order with your Apple Pencil.</p></span></a>
+    <a class="tile" href="drills.html"><span class="tile-icon ink"><i class="ic ic-headphones"></i></span><span><h2>Listening &amp; speaking</h2><p>Tones, dictation and pronunciation.</p></span></a>
+    <a class="tile" href="grammar.html"><span class="tile-icon jade"><i class="ic ic-grammar"></i></span><span><h2>Grammar</h2><p>Exercises for each grammar point.</p></span></a>
+    <a class="tile" href="chat.html"><span class="tile-icon"><i class="ic ic-chat"></i></span><span><h2>Practice chat</h2><p>Role-play in Mandarin with 小明.</p></span></a>
+  </div>
+</div>
+
+</main>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+
+<script>
+Notify.sync();
+const $ = (id) => document.getElementById(id);
+const getJson = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(); return r.json(); };
+$('today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+
+getJson('/api/words/due').then(words => {
+  $('statDue').textContent = words.length;
+  $('dueCount').textContent = words.length > 0 ? `${words.length} word(s) due for review` : 'No words due right now — nice work!';
+}).catch(() => { $('dueCount').textContent = 'Review your saved words.'; });
+
+getJson('/api/stats').then(s => {
+  $('statStreak').textContent = s.reading_streak_days;
+  $('statKnown').textContent = s.words_known;
+  $('statLearning').textContent = s.words_learning;
+}).catch(() => {});
+
+// What to read next: a book you're in, then a story you've started, then something new.
+Promise.all([getJson('/api/books').catch(() => []), getJson('/api/stories').catch(() => [])]).then(([books, stories]) => {
+  const loose = stories.filter(s => !s.book_id);
+  const book = books.find(b => b.started && b.progress < 0.999);
+  const reading = loose.find(s => s.status === 'reading');
+  const fresh = books.find(b => !b.started) || loose.find(s => s.status === 'unread');
+  const pick = book || reading || fresh;
+  if (!pick) return;
+  const isBook = 'chapter_count' in pick;
+  const title = isBook ? pick.title : pick.title_zh;
+  const started = pick === book || pick === reading;
+  $('continueLabel').hidden = false;
+  $('continueLabel').textContent = started ? 'Continue reading' : 'Start something new';
+  $('continue').innerHTML = `
+    <div class="card hero">
+      ${bookCover(title)}
+      <div class="hero-body">
+        <div class="hero-kicker">${esc(pick.level)}</div>
+        <h2>${esc(title)}</h2>
+        <div class="title-en">${esc(isBook ? pick.author : pick.title_en)}</div>
+        ${isBook ? `<div class="progress-bar"><span style="width:${Math.round(pick.progress * 100)}%"></span></div>` : '<div style="height:16px"></div>'}
+        <a class="btn btn-primary" href="read.html?id=${isBook ? pick.continue_id : pick.id}"><i class="ic ic-book"></i>${started ? 'Continue' : 'Start reading'}</a>
+      </div>
+    </div>`;
+});
+</script>
+
+</body>
+</html>

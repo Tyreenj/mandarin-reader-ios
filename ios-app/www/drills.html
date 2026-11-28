@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Drills — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/offline.js"></script>
+<script>Config.guard(false);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+<link rel="stylesheet" href="css/writing.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container">
+  <div class="page-head"><div><h1>Drills</h1><p class="page-sub">Listening and speaking practice</p></div></div>
+
+  <div id="setup">
+    <div class="panel">
+      <div class="field-row">
+        <label class="field">Practice with<select id="source"></select></label>
+        <div class="field">Questions
+          <div class="segmented" data-pref="count"><button data-v="5">5</button><button data-v="10">10</button><button data-v="20">20</button></div>
+        </div>
+      </div>
+      <p class="section-desc" id="sourceNote"></p>
+    </div>
+    <div class="tiles">
+      <button type="button" class="tile" data-drill="tones"><span class="tile-icon "><i class="ic ic-tone"></i></span><span><h2>Tones</h2><p>Hear a word and pick the tone of each syllable.</p></span></button>
+      <button type="button" class="tile" data-drill="listen"><span class="tile-icon jade"><i class="ic ic-headphones"></i></span><span><h2>Listening</h2><p>Hear a word and choose what it is.</p></span></button>
+      <button type="button" class="tile" data-drill="dictation"><span class="tile-icon amber"><i class="ic ic-pencil"></i></span><span><h2>Dictation</h2><p>Write what you hear, by typing or with the Pencil.</p></span></button>
+      <button type="button" class="tile" data-drill="speaking"><span class="tile-icon ink"><i class="ic ic-mic"></i></span><span><h2>Speaking</h2><p>Say it aloud and check your tones.</p></span></button>
+    </div>
+    <h2 class="section-label">Options</h2>
+    <div class="group">
+      <div class="setting-row"><span>Listening: answer with</span><div class="segmented" data-pref="answer"><button data-v="meaning">Meaning</button><button data-v="hanzi">Characters</button></div></div>
+      <div class="setting-row"><span>Dictation and speaking use</span><div class="segmented" data-pref="unit"><button data-v="words">Words</button><button data-v="sentences">Sentences</button></div></div>
+      <div class="setting-row"><span>Dictation: answer by</span><div class="segmented" data-pref="input"><button data-v="type">Typing</button><button data-v="write">Handwriting</button></div></div>
+    </div>
+  </div>
+
+  <div id="stage" class="hidden">
+    <div class="drill-status"><span id="progress"></span><span id="score"></span><button type="button" class="btn" id="quitBtn">End</button></div>
+    <div class="drill-card" id="card"></div>
+    <p class="kbd-hint"><kbd>R</kbd> replay · <kbd>Enter</kbd> check / next</p>
+  </div>
+</div>
+
+</main>
+<script src="js/vendor/hanzi-writer.min.js"></script>
+<script src="js/handwriting.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+<script src="js/tones.js"></script>
+<script src="js/drills.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Mandarin Reader{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>Welcome back, {{ user.username }}</h1>
+  <div class="grid-cards">
+    <a class="dash-card" href="/catalogue">
+      <span class="dash-icon">读</span>
+      <h2>Story Catalogue</h2>
+      <p>Read graded stories with hover definitions and pinyin.</p>
+    </a>
+    <a class="dash-card" href="/words">
+      <span class="dash-icon">词</span>
+      <h2>Vocabulary</h2>
+      <p id="dueCount">Loading due words...</p>
+    </a>
+    <a class="dash-card" href="/grammar">
+      <span class="dash-icon">语</span>
+      <h2>Grammar Practice</h2>
+      <p>AI-generated exercises for each grammar point.</p>
+    </a>
+    <a class="dash-card" href="/chat">
+      <span class="dash-icon">谈</span>
+      <h2>Practice Chat</h2>
+      <p>Roleplay a conversation in Mandarin with 小明.</p>
+    </a>
+    <a class="dash-card" href="/stats">
+      <span class="dash-icon">表</span>
+      <h2>Your Progress</h2>
+      <p>Streaks, words learned, and stories finished.</p>
+    </a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+fetch('/api/words/due').then(r => r.json()).then(words => {
+  document.getElementById('dueCount').textContent =
+    words.length > 0 ? `${words.length} word(s) due for review` : 'No words due right now — nice work!';
+});
+</script>
+{% endblock %}
