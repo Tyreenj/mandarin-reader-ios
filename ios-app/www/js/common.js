@@ -1,28 +1,10 @@
 // Shared behaviour for all pages: header, dialogs, speaker buttons, theme, keyboard shortcuts
 // and local notifications.
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.js-username').forEach((el) => { el.textContent = Config.username; });
-
-  const btn = document.getElementById('logoutBtn');
-  if (btn) {
-    btn.addEventListener('click', async () => {
-      const waiting = window.Offline ? await Offline.pending() : 0;
-      const offline = window.Offline && Offline.isOffline();
-      if ((waiting || offline) && !confirm(
-        (offline ? "You're offline, so you won't be able to log back in until your server is reachable. " : '') +
-        (waiting ? `${waiting} change(s) haven't synced yet; they'll be sent when you next log in. ` : '') + 'Log out?')) return;
-      try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {}
-      Notify.cancelAll();
-      Config.logout();
-    });
-  }
-
-  // Apply saved colour customisation (logged-in pages only)
-  if (Config.token && !document.querySelector('.auth-wrap')) {
-    fetch('/api/settings').then((r) => (r.ok ? r.json() : null)).then((data) => {
-      if (data) Theme.setCustom(data.theme);
-    }).catch(() => {});
-  }
+  // Apply saved colour customisation
+  fetch('/api/settings').then((r) => (r.ok ? r.json() : null)).then((data) => {
+    if (data) Theme.setCustom(data.theme);
+  }).catch(() => {});
 });
 
 // If something in the app itself breaks, say so on screen instead of silently doing nothing.
@@ -84,6 +66,26 @@ const UI = {
     });
     dialog.showModal();
     return handle;
+  },
+
+  // Hands a file to the share sheet in the installed app (Files, iCloud Drive, AirDrop…); a browser
+  // downloads it. Resolves false if the share sheet was closed without using it.
+  async saveFile(text, name, type) {
+    const plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+    if (plugins.Filesystem && plugins.Share) {
+      const { uri } = await plugins.Filesystem.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
+      try { await plugins.Share.share({ title: name, files: [uri] }); }
+      catch (e) { if (!/cancel/i.test(e.message || '')) throw e; return false; }
+      return true;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([text], { type }));
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    return true;
   },
 
   // Reads an error message from a failed response.

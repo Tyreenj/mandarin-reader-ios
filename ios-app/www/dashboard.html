@@ -7,8 +7,12 @@
 <title>Dashboard — Mandarin Reader</title>
 <!-- scripts first: the light/dark choice is applied before anything is drawn -->
 <script src="js/config.js"></script>
-<script src="js/offline.js"></script>
-<script>Config.guard(false);</script>
+<script src="js/local/store.js"></script>
+<script src="js/local/dict.js"></script>
+<script src="js/local/data.js"></script>
+<script src="js/local/files.js"></script>
+<script src="js/local/server.js"></script>
+<script src="js/local/backup.js"></script>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/icons.css">
 </head>
@@ -18,8 +22,9 @@
 
 <div class="container">
   <p class="install-notice hidden" id="installNotice" role="status"></p>
+  <a class="install-notice hidden" id="backupNotice" href="settings.html#data">Your words and books are kept only on this iPad. Back them up in Settings.</a>
   <div class="page-head">
-    <div><h1>Hello, <span class="js-username"></span></h1><p class="page-sub" id="today"></p></div>
+    <div><h1>你好</h1><p class="page-sub" id="today"></p></div>
   </div>
 
   <div class="stat-row">
@@ -51,6 +56,11 @@
 <script>
 Notify.sync();
 const $ = (id) => document.getElementById(id);
+// A reminder when there is work of your own that no backup has seen for two weeks.
+(async () => {
+  const last = await Backup.lastBackup();
+  if ((!last || Date.now() - Date.parse(last) > 14 * 86400000) && await Backup.hasOwnData()) $('backupNotice').classList.remove('hidden');
+})().catch(() => {});
 const getJson = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(); return r.json(); };
 $('today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 

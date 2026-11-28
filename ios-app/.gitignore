@@ -1,4 +1,6 @@
 node_modules/
+# made by scripts/pack-strokes.mjs during the build
+www/data/hanzi/
 ios/App/Pods/
 ios/App/App/public/
 ios/App/App/capacitor.config.json

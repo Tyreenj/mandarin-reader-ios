@@ -98,10 +98,9 @@
       sheet.body.querySelectorAll('button').forEach((b) => { b.disabled = true; });
       const res = await fetch('/api/words/bulk', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) { UI.toast(await UI.detail(res, 'Could not save those words.')); render(); return; }
-      const queued = res.headers.get('X-MR-Offline');
       try { [words, decks] = await Promise.all([json('/api/words'), json('/api/decks').catch(() => decks)]); } catch (e) {}
       render();
-      UI.toast(`${chosen.length} word${chosen.length === 1 ? '' : 's'} saved${queued ? ' on this device; will sync later' : ''}.`);
+      UI.toast(`${chosen.length} word${chosen.length === 1 ? '' : 's'} saved.`);
       if (onChange) onChange(words);
     }
     render();

@@ -1,5 +1,5 @@
 // Handwriting practice: animated stroke order, trace-over-outline, and write-from-memory,
-// built on Hanzi Writer. Stroke data comes from the server (/api/hanzi/<char>), which caches it.
+// built on Hanzi Writer. Stroke data comes with the app (/api/hanzi/<char>).
 (() => {
   const $ = (id) => document.getElementById(id);
   const isCJK = (ch) => /[㐀-䶿一-鿿]/.test(ch);
@@ -12,7 +12,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const MAX_WORDS = 30;      // keep a session a manageable length
-  const MAX_CHARS = 300;     // server prefetch limit
+  const MAX_CHARS = 300;     // the most characters in one session
 
   // ---------- stroke data ----------
   const charCache = new Map();
@@ -63,7 +63,7 @@
     try {
       const [w, d] = await Promise.all([fetch('/api/words').then((r) => r.json()), fetch('/api/decks').then((r) => r.json())]);
       allWords = w; decks = d;
-    } catch (e) { /* offline: custom mode still shows the error banner from the fetch shim */ }
+    } catch (e) { /* custom words can still be typed */ }
     fillSources();
     const params = new URLSearchParams(location.search);
     if (params.get('word')) {
@@ -110,7 +110,7 @@
       units = items.flatMap((it) => [...it.hanzi].filter((c) => isCJK(c) && !missing.has(c)).map((ch) => ({ ch, item: it })));
       if (!units.length) {
         status(missing.size
-          ? "Couldn't get stroke data. The server needs internet access once for each new character."
+          ? "There's no stroke data for these characters."
           : 'Nothing to practise.');
         return;
       }

@@ -24,6 +24,8 @@ workflows:
     scripts:
       - name: Install npm packages
         script: cd ios-app && npm ci
+      - name: Pack the handwriting stroke data
+        script: cd ios-app && node scripts/pack-strokes.mjs
       - name: Sync web assets + native plugins
         script: cd ios-app && npx cap sync ios && node scripts/patch-ios.mjs
       - name: Build the app (unsigned)
@@ -42,7 +44,9 @@ workflows:
           APP="$CM_BUILD_DIR/build/derived/Build/Products/Release-iphoneos/App.app"
           [ -d "$APP" ] || { echo "The app was not built: $APP is missing"; exit 1; }
           # An incomplete app would install and then show a blank screen, so check before packaging.
-          for needed in App Info.plist capacitor.config.json public/index.html public/js/tones.js Assets.car Frameworks/Capacitor.framework; do
+          for needed in App Info.plist capacitor.config.json public/index.html public/js/tones.js public/js/local/data.js \
+              public/data/dict.txt public/data/words.txt public/data/content.json public/data/hanzi/00.json public/data/hanzi/ff.json \
+              Assets.car Frameworks/Capacitor.framework; do
             [ -e "$APP/$needed" ] || { echo "Missing from the app: $needed"; exit 1; }
           done
           lipo -archs "$APP/App" | grep -qw arm64 || { echo "The app was not built for iPad hardware (arm64)"; exit 1; }

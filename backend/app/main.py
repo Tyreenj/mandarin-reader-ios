@@ -9,6 +9,7 @@ from .database import Base, engine, ensure_columns
 from .routers import (
     pages, api_auth, api_stories, api_words, api_quiz, api_grammar,
     api_settings, api_decks, api_stats, api_chat, api_push, api_hanzi, api_books, api_tts,
+    api_ai, api_export,
 )
 from .seed import seed_if_empty
 
@@ -77,6 +78,8 @@ app.include_router(api_push.router)
 app.include_router(api_hanzi.router)
 app.include_router(api_books.router)
 app.include_router(api_tts.router)
+app.include_router(api_ai.router)
+app.include_router(api_export.router)
 
 
 @app.on_event("startup")

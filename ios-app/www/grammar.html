@@ -7,8 +7,12 @@
 <title>Grammar — Mandarin Reader</title>
 <!-- scripts first: the light/dark choice is applied before anything is drawn -->
 <script src="js/config.js"></script>
-<script src="js/offline.js"></script>
-<script>Config.guard(false);</script>
+<script src="js/local/store.js"></script>
+<script src="js/local/dict.js"></script>
+<script src="js/local/data.js"></script>
+<script src="js/local/files.js"></script>
+<script src="js/local/server.js"></script>
+<script src="js/local/backup.js"></script>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/icons.css">
 </head>
@@ -65,10 +69,10 @@
     fetch('/api/grammar').then((r) => r.json()).then((list) => {
       points = list;
       const total = points.reduce((n, g) => n + (g.exercise_count || 0), 0);
-      $('grammarTotal').textContent = total ? `${points.length} patterns with ${total} exercises. They work offline once downloaded.` : '';
+      $('grammarTotal').textContent = total ? `${points.length} patterns with ${total} exercises.` : '';
       draw();
     }).catch(() => {
-      $('grammarGrid').innerHTML = "<p class=\"empty\">Can't reach your server, and grammar hasn't been saved on this device yet.</p>";
+      $('grammarGrid').innerHTML = "<p class=\"empty\">Grammar couldn't be opened. Close the app and try again.</p>";
     });
   }
   load();

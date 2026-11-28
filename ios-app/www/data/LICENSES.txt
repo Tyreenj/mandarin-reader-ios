@@ -1,0 +1,14 @@
+Data included in this app
+
+dict.txt: CC-CEDICT, https://cc-cedict.org/ , Creative Commons Attribution-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). Converted: one entry chosen per word.
+
+words.txt, hmm.json: from jieba, https://github.com/fxsjy/jieba , MIT License,
+Copyright (c) 2013 Sun Junyi.
+
+chars.txt, phrases.txt: from pypinyin, https://github.com/mozillazg/python-pinyin , MIT License,
+Copyright (c) 2016 mozillazg.
+
+hanzi/: stroke data from hanzi-writer-data / Make Me a Hanzi,
+https://github.com/chanind/hanzi-writer-data , Arphic Public License. Copyright (c) 1999
+Arphic Technology Co., Ltd. Packed into files; the data is unchanged.

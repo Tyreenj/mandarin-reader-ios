@@ -20,12 +20,14 @@ exercises via your own Ollama instance.
 - **Tone check**: in the Speaking drill, **Check my tones** shows the pitch of each syllable you
   said against the tone you were aiming for. It runs on the device, for words of up to 4 characters.
 - **Handwriting in reviews**: some review cards ask you to write the word.
-- **Offline study** (iPad app): download your library; reviews and reading positions sync later.
+- **Everything on the iPad**: the app keeps your books, words and progress itself and works with
+  Wi-Fi off; this server is only needed for the AI and the natural voice. Back up and restore in
+  the app's Settings.
 - **Import & export** vocabulary: word lists (e.g. HSK), Anki text files, CSV backup.
 - **Dark mode** (automatic or manual).
 
-> The features above are in the app (`ios-app/`, also at `/preview/`). The older web pages served
-> at `/` keep working but don't include them.
+> The features above are in the app (`ios-app/`, also at `/preview/`), which keeps its own data.
+> The older web pages served at `/` keep working, with data on the server, but don't include them.
 
 - **Story catalogue** seeded with original graded stories (my own
   simple-Mandarin retellings of classic fables like 守株待兔 and
@@ -49,7 +51,8 @@ exercises via your own Ollama instance.
   and shown instantly next time. **New quiz** writes another one.
 - **Grammar practice**: 55 grammar points (HSK1–4) with 550 built-in exercises: fill the gap,
   put the words in order, and pick the correct sentence. Marked instantly, with no AI, and offline
-  in the iPad app once downloaded. Add your own in `backend/app/data/grammar/` (see its README.txt).
+  in the iPad app. Add your own in `backend/app/data/grammar/` (see its README.txt), then run
+  `ios-app/scripts/build_data.py` to put them in the app.
 - **AI grammar exercises**: for any grammar point, your AI can also write fresh typed exercises and
   give graded feedback.
 - **AI conversation practice** (`/chat`): chat in Mandarin with an AI
@@ -63,10 +66,10 @@ exercises via your own Ollama instance.
 
 ## iPad / iPhone app
 
-A native app lives in [`ios-app/`](ios-app/README.md). It bundles the UI and connects to this
-Docker server (enter its address on first launch). The web UI keeps working too.
-The app adds an Apple Pencil **handwriting practice mode** with animated stroke order and
-stroke-by-stroke checking; the server caches the stroke data (needs internet once per new character).
+A native app lives in [`ios-app/`](ios-app/README.md). It keeps all its data on the iPad and
+connects to this Docker server only for the AI and the natural voice (set up in the app's
+Settings). The web UI keeps working too. The app adds an Apple Pencil **handwriting practice mode**
+with animated stroke order and stroke-by-stroke checking, with the stroke data built in.
 
 ## Natural voice (optional, NVIDIA GPU)
 
@@ -135,10 +138,11 @@ AI features need Ollama. If it runs elsewhere: `py test_local.py --ollama http:/
 After editing files in `ios-app/www`, just refresh the page. Server code changes need a restart
 (Docker: `docker compose up -d --build`).
 
-The preview is the same screens as the app, but not identical: notifications don't work in a browser,
-Safari's toolbar takes some screen height, and a desktop mouse doesn't trigger the touch-only sizing.
-Offline mode needs the installed app (a browser can't open the pages without the server), and the
-microphone is only available in the app or on this computer via `localhost`.
+The preview is the same screens as the app, but not identical: it keeps its data in the browser
+(connect to the server in its Settings for AI), a browser can't open the pages without the server,
+notifications don't work, Safari's toolbar takes some screen height, a desktop mouse doesn't trigger
+the touch-only sizing, and the microphone is only available in the app or on this computer via
+`localhost`. Handwriting needs the server connection too, as stroke data is added when the app is built.
 
 ## Requirements
 

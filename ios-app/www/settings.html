@@ -7,8 +7,12 @@
 <title>Settings — Mandarin Reader</title>
 <!-- scripts first: the light/dark choice is applied before anything is drawn -->
 <script src="js/config.js"></script>
-<script src="js/offline.js"></script>
-<script>Config.guard(false);</script>
+<script src="js/local/store.js"></script>
+<script src="js/local/dict.js"></script>
+<script src="js/local/data.js"></script>
+<script src="js/local/files.js"></script>
+<script src="js/local/server.js"></script>
+<script src="js/local/backup.js"></script>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/icons.css">
 </head>
@@ -17,7 +21,7 @@
 <main class="page">
 
 <div class="container narrow">
-  <div class="page-head"><div><h1>Settings</h1><p class="page-sub">Signed in as <span class="js-username"></span></p></div></div>
+  <div class="page-head"><div><h1>Settings</h1><p class="page-sub">Everything is kept on this iPad</p></div></div>
 
   <h2 class="section-label">Appearance</h2>
   <div class="group">
@@ -37,16 +41,12 @@
       <button type="button" class="btn" id="voiceTestBtn"><i class="ic ic-speaker"></i>Test voice</button></div>
   </div>
 
-  <h2 class="section-label">Offline</h2>
-  <div class="notif-panel">
-    <p class="section-desc" style="margin:0">What you open is saved on this device. Download everything to study away from your server; reviews and reading positions sync when you're back.</p>
-    <div class="btn-row">
-      <button type="button" id="downloadAllBtn" class="btn btn-primary"><i class="ic ic-download"></i>Download everything</button>
-      <button type="button" id="syncBtn">Sync now</button>
-      <button type="button" id="clearBtn">Remove downloads</button>
-    </div>
-    <div class="progress-bar hidden" id="downloadBar"><span></span></div>
-    <span id="offlineStatus" class="notif-status"></span>
+  <h2 class="section-label" id="data">Your data</h2>
+  <div class="group">
+    <div class="setting-row"><span>Back up<small id="backupWhen">Checking…</small></span><button type="button" class="btn btn-primary" id="backupBtn">Back up now</button></div>
+    <div class="setting-row"><span>Restore<small>Replaces everything here with a backup file</small></span><button type="button" class="btn" id="restoreBtn">Choose a backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+    <div class="setting-row"><span>Copy from your server<small>Brings over the books, words and progress the server holds, replacing what's here</small></span><button type="button" class="btn" id="copyBtn">Copy</button></div>
+    <div class="setting-row"><span class="notif-status" id="dataStatus" role="status">Keep backups in iCloud Drive or on a computer: deleting the app deletes its data.</span></div>
   </div>
 
   <h2 class="section-label">Vocabulary</h2>
@@ -91,15 +91,24 @@
     <h2 class="section-label">This install</h2>
     <div class="group">
       <div class="setting-row"><span>Stops opening on<small id="installWhen"></small></span></div>
-      <div class="setting-row"><span class="notif-status">Refresh it with your sideloading tool before then, using the same Apple ID. Don’t delete the app: that erases what it has saved on this iPad. With notifications enabled, you’re reminded the day before.</span></div>
+      <div class="setting-row"><span class="notif-status">Refresh it with your sideloading tool before then, using the same Apple ID. Don’t delete the app: that erases everything it holds (back up first). With notifications enabled, you’re reminded the day before.</span></div>
     </div>
   </div>
 
-  <h2 class="section-label">Server</h2>
-  <div class="group">
-    <div class="setting-row"><span>Connected to<small id="serverLabel"></small></span><a class="btn" href="server.html">Change</a></div>
+  <h2 class="section-label" id="server">AI &amp; voice server</h2>
+  <div class="notif-panel">
+    <p class="section-desc" style="margin:0">Only the AI (analysis, quizzes, chat, definitions) and the natural voice use your server. Everything else works with Wi-Fi off.</p>
+    <div class="btn-row hidden" id="connectedRow"><span id="connectedText"></span><button type="button" id="disconnectBtn">Disconnect</button></div>
+    <form id="connectForm" class="connect-form">
+      <label class="field">Server address<input type="text" id="serverUrl" placeholder="http://192.168.1.50:8000" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" required></label>
+      <label class="field">Username<input type="text" id="serverName" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <label class="field">Password<input type="password" id="serverPass" autocomplete="current-password" required></label>
+      <div class="btn-row"><button type="submit" class="btn btn-primary">Connect</button><button type="button" class="btn" id="registerBtn">Create account</button></div>
+    </form>
+    <span id="serverStatus" class="notif-status" role="status"></span>
   </div>
 
+  <div id="aiPanel" class="hidden">
   <h2 class="section-label">AI (Ollama)</h2>
   <div class="notif-panel">
     <p class="section-desc" style="margin:0">Address of Ollama as seen from the <em>server</em> (not from this iPad).</p>
@@ -112,6 +121,7 @@
       <button id="aiResetBtn" type="button">Reset to default</button>
     </div>
     <span id="aiStatus" class="notif-status"></span>
+  </div>
   </div>
 </div>
 
@@ -236,8 +246,6 @@ document.getElementById('resetThemeBtn').addEventListener('click', async () => {
 const pushStatus = document.getElementById('pushStatus');
 const enablePushBtn = document.getElementById('enablePushBtn');
 
-document.getElementById('serverLabel').textContent = Config.server;
-
 async function refreshPushStatus() {
   if (!Notify.available()) { pushStatus.textContent = 'Only available in the installed app.'; return; }
   const p = await Notify.permission(false);
@@ -294,42 +302,6 @@ document.getElementById('saveNotifBtn').addEventListener('click', async () => {
   buttons.forEach(b => b.addEventListener('click', () => { Theme.mode = b.dataset.v; showMode(); }));
   showMode();
 
-  const bar = $('downloadBar'), status = $('offlineStatus');
-  async function describe(message) {
-    const waiting = await Offline.pending();
-    const saved = (await Offline.downloadedStoryIds()).size;
-    let size = '';
-    try { const e = await navigator.storage.estimate(); size = ` · about ${Math.max(0.1, e.usage / 1048576).toFixed(1)} MB used`; } catch (e) {}
-    status.textContent = (message ? message + ' ' : '') +
-      `${saved} stor${saved === 1 ? 'y/chapter' : 'ies/chapters'} saved${size}. ` +
-      (waiting ? `${waiting} change(s) waiting to sync.` : 'Everything is synced.');
-  }
-  $('downloadAllBtn').addEventListener('click', async () => {
-    const button = $('downloadAllBtn');
-    button.disabled = true; bar.classList.remove('hidden');
-    try {
-      const r = await Offline.download({ all: true }, (done, total, label) => {
-        bar.firstElementChild.style.width = Math.round((done / Math.max(1, total)) * 100) + '%';
-        status.textContent = `${label} ${done}/${total}`;
-      });
-      await describe(r.failed ? `${r.failed} item(s) failed — try again.` : 'Download complete.');
-    } catch (e) {
-      status.textContent = e.message.startsWith('Some changes') ? e.message : "Couldn't download. Check your server connection.";
-    }
-    button.disabled = false; bar.classList.add('hidden');
-  });
-  $('syncBtn').addEventListener('click', async () => {
-    status.textContent = 'Syncing…';
-    const ok = await Offline.flush();
-    await describe(ok ? '' : "Couldn't reach your server.");
-  });
-  $('clearBtn').addEventListener('click', async () => {
-    if (!confirm("Remove the saved copies from this device? Changes waiting to sync are kept.")) return;
-    await Offline.clearDownloads();
-    await describe('Removed.');
-  });
-  describe();
-
   Speech.settings($('voiceRows')).then(({ server, deviceVoices }) => {
     $('voiceStatus').textContent = server.available
       ? `Natural voice ready (${server.model.split('/').pop()}).`
@@ -341,31 +313,128 @@ document.getElementById('saveNotifBtn').addEventListener('click', async () => {
   $('voiceTestBtn').addEventListener('click', () => Speech.say(Speech.sample));
 })();
 
+// ================= Your data =================
 (function () {
-  const $ = id => document.getElementById(id);
-  const status = (t) => { $('aiStatus').textContent = t; };
-  const body = () => JSON.stringify({ host: $('aiHost').value.trim(), model: $('aiModel').value.trim() });
+  const $ = (id) => document.getElementById(id);
+  const status = (message, bad) => { $('dataStatus').textContent = message; $('dataStatus').classList.toggle('error', !!bad); };
+  const counts = (c) => `${c.books} book${c.books === 1 ? '' : 's'}, ${c.stories} stor${c.stories === 1 ? 'y' : 'ies'} and ${c.words} word${c.words === 1 ? '' : 's'}`;
+  async function describe() {
+    const last = await Backup.lastBackup();
+    $('backupWhen').textContent = last ? `Last backup: ${new Date(last).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Not backed up yet';
+  }
+  // One thing at a time: these replace or read everything.
+  async function busy(button, work) {
+    const buttons = ['backupBtn', 'restoreBtn', 'copyBtn'].map($);
+    buttons.forEach((b) => { b.disabled = true; });
+    try { await work(); }
+    catch (e) { status(e.message || 'That did not work.', true); }
+    buttons.forEach((b) => { b.disabled = false; });
+  }
+  async function replaceWith(backup, from) {
+    const found = Backup.check(backup);
+    if (await Backup.hasOwnData() && !confirm(`Replace everything on this iPad with ${counts(found)} from ${from}? What's here now will be gone.`)) { status('Nothing was changed.'); return; }
+    status('Restoring…');
+    await Backup.restore(backup);
+    status(`Done: ${counts(found)}.`);
+  }
+  $('backupBtn').addEventListener('click', () => busy($('backupBtn'), async () => {
+    status('Preparing the backup…');
+    const backup = await Backup.create();
+    const saved = await UI.saveFile(JSON.stringify(backup), `mandarin-reader-backup-${backup.made.slice(0, 10)}.json`, 'application/json');
+    if (!saved) { status('The backup wasn’t saved anywhere.'); return; }
+    await Backup.noteBackup();
+    await describe();
+    status('Backup saved.');
+  }));
+  $('restoreBtn').addEventListener('click', () => $('restoreFile').click());
+  $('restoreFile').addEventListener('change', () => {
+    const file = $('restoreFile').files[0];
+    $('restoreFile').value = '';
+    if (!file) return;
+    busy($('restoreBtn'), async () => {
+      let backup;
+      try { backup = JSON.parse(await file.text()); } catch (e) { throw new Error("That isn't a Mandarin Reader backup."); }
+      await replaceWith(backup, 'that backup');
+    });
+  });
+  $('copyBtn').addEventListener('click', () => busy($('copyBtn'), async () => {
+    status('Fetching from your server…');
+    await replaceWith(await Backup.fromServer(), 'your server');
+  }));
+  describe().catch(() => {});
+})();
+
+// ================= AI & voice server =================
+(function () {
+  const $ = (id) => document.getElementById(id);
   const hdr = { 'Content-Type': 'application/json' };
-  function load(cfg) { $('aiHost').value = cfg.host; $('aiModel').value = cfg.model; }
-  fetch('/api/settings/ai').then(r => r.json()).then(load).catch(() => {});
+  const note = (message, bad) => { $('serverStatus').textContent = message; $('serverStatus').classList.toggle('error', !!bad); };
+  const aiNote = (t) => { $('aiStatus').textContent = t; };
+
+  function draw() {
+    const on = Server.configured();
+    $('connectedRow').classList.toggle('hidden', !on);
+    $('connectForm').classList.toggle('hidden', on);
+    $('aiPanel').classList.toggle('hidden', !on);
+    $('copyBtn').disabled = !on;
+    $('serverUrl').value = Config.server;
+    $('serverName').value = Config.username;
+    $('connectedText').textContent = on ? `Connected to ${Config.server} as ${Config.username}` : '';
+    if (on) {
+      fetch('/api/settings/ai').then(async (r) => {
+        if (!r.ok) { aiNote(await UI.detail(r, 'Could not read the AI settings.')); return; }
+        const cfg = await r.json();
+        $('aiHost').value = cfg.host; $('aiModel').value = cfg.model; aiNote('');
+      });
+    }
+  }
+  async function connect(kind) {
+    if (!$('connectForm').reportValidity()) return;
+    Config.server = Config.normalizeUrl($('serverUrl').value);
+    Server.forget();
+    note('Connecting…');
+    try {
+      const health = await window.apiSend('/api/health', {}, 8000);
+      if (!health.ok || (await health.json()).app !== 'mandarin-reader') throw new Error('That address isn’t a Mandarin Reader server.');
+    } catch (e) {
+      note(/Mandarin Reader/.test(e.message) ? e.message : "Can't reach that address. Check it, and that you're on the same network.", true);
+      return;
+    }
+    const res = await fetch(`/api/auth/${kind}`, { method: 'POST', headers: hdr, body: JSON.stringify({ username: $('serverName').value.trim(), password: $('serverPass').value }) });
+    if (!res.ok) { note(await UI.detail(res, 'Could not sign in.'), true); return; }
+    const data = await res.json();
+    Config.token = data.token;
+    Config.username = data.username || $('serverName').value.trim();
+    $('serverPass').value = '';
+    note('Connected.');
+    draw();
+  }
+  $('connectForm').addEventListener('submit', (e) => { e.preventDefault(); connect('login'); });
+  $('registerBtn').addEventListener('click', () => connect('register'));
+  $('disconnectBtn').addEventListener('click', () => { Config.token = ''; Server.forget(); note('Disconnected. Your data stays on this iPad.'); draw(); });
+
+  const body = () => JSON.stringify({ host: $('aiHost').value.trim(), model: $('aiModel').value.trim() });
   $('aiTestBtn').addEventListener('click', async () => {
-    status('Testing...');
-    const r = await (await fetch('/api/settings/ai/test', { method: 'POST', headers: hdr, body: body() })).json();
-    if (!r.ok) { status('Failed: ' + (r.error || r.detail)); return; }
-    $('aiModels').innerHTML = r.models.map(m => `<option value="${esc(m)}">`).join('');
-    status(r.model_found ? `Connected. Model found (${r.models.length} installed).`
+    aiNote('Testing...');
+    const res = await fetch('/api/settings/ai/test', { method: 'POST', headers: hdr, body: body() });
+    const r = await res.json();
+    if (!r.ok) { aiNote('Failed: ' + (r.error || r.detail)); return; }
+    $('aiModels').innerHTML = r.models.map((m) => `<option value="${esc(m)}">`).join('');
+    aiNote(r.model_found ? `Connected. Model found (${r.models.length} installed).`
       : `Connected, but model not installed. Available: ${r.models.join(', ') || 'none'}`);
   });
   $('aiSaveBtn').addEventListener('click', async () => {
     const res = await fetch('/api/settings/ai', { method: 'POST', headers: hdr, body: body() });
-    status(res.ok ? 'Saved.' : (await res.json()).detail);
+    aiNote(res.ok ? 'Saved.' : await UI.detail(res, 'Could not save.'));
   });
   $('aiResetBtn').addEventListener('click', async () => {
     const res = await fetch('/api/settings/ai/reset', { method: 'POST' });
-    if (!res.ok) { status(await UI.detail(res, 'Could not reset.')); return; }
-    load(await res.json());
-    status('Reset to server defaults.');
+    if (!res.ok) { aiNote(await UI.detail(res, 'Could not reset.')); return; }
+    const cfg = await res.json();
+    $('aiHost').value = cfg.host; $('aiModel').value = cfg.model;
+    aiNote('Reset to server defaults.');
   });
+  draw();
 })();
 </script>
 

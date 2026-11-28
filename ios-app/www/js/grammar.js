@@ -27,8 +27,7 @@
       if (!res.ok) throw new Error(await UI.detail(res, 'This grammar point could not be loaded.'));
       point = await res.json();
     } catch (e) {
-      $('grammarDetail').innerHTML = `<p class="empty">${esc(['Failed to fetch', 'Load failed'].includes(e.message)
-        ? 'Can’t reach your server, and this grammar point hasn’t been saved on this device yet.' : e.message)}</p>`;
+      $('grammarDetail').innerHTML = `<p class="empty">${esc(e.message)}</p>`;
       return;
     }
     $('grammarDetail').innerHTML = `
@@ -46,8 +45,7 @@
   function intro() {
     onEnter = choose = null;
     if (!exercises.length) {
-      // An older server doesn't send exercises; points added by hand may have none.
-      $('practice').innerHTML = '<p class="section-desc">No built-in exercises for this point. If you expected some, update your server.</p>';
+      $('practice').innerHTML = '<p class="section-desc">No built-in exercises for this point.</p>';
       return;
     }
     const known = exercises.filter((e) => history[e.id] > 0).length;

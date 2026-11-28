@@ -7,8 +7,12 @@
 <title>Catalogue — Mandarin Reader</title>
 <!-- scripts first: the light/dark choice is applied before anything is drawn -->
 <script src="js/config.js"></script>
-<script src="js/offline.js"></script>
-<script>Config.guard(false);</script>
+<script src="js/local/store.js"></script>
+<script src="js/local/dict.js"></script>
+<script src="js/local/data.js"></script>
+<script src="js/local/files.js"></script>
+<script src="js/local/server.js"></script>
+<script src="js/local/backup.js"></script>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/icons.css">
 </head>
@@ -103,7 +107,6 @@
 <script>
 let allStories = [];
 let allBooks = [];
-let downloaded = new Set();
 const bookGrid = document.getElementById('bookGrid');
 let activeLevel = 'all';
 let activeTag = 'all';
@@ -157,7 +160,7 @@ function render(stories, books) {
 
   grid.innerHTML = stories.map(s => `
     <a class="story-card" href="read.html?id=${s.id}" data-id="${s.id}">
-      <div class="badge-row"><span class="level-badge">${esc(s.level)}</span>${s.private ? '<span class="badge"><i class="ic ic-lock"></i>Private</span>' : ''}${downloaded.has(s.id) ? '<span class="badge down" title="Available offline"><i class="ic ic-download"></i>Saved</span>' : ''}</div>
+      <div class="badge-row"><span class="level-badge">${esc(s.level)}</span></div>
       <h3>${esc(s.title_zh)}</h3>
       <p class="title-en">${esc(s.title_en)}</p>
       <div class="story-meta">
@@ -198,11 +201,10 @@ async function load() {
   try {
     [stories, books] = await Promise.all([getJson('/api/stories'), getJson('/api/books').catch(() => [])]);
   } catch (e) {
-    grid.innerHTML = "<p class=\"empty\">Can't reach your server, and the library hasn't been saved on this device yet.</p>";
+    grid.innerHTML = "<p class=\"empty\">The library couldn't be opened. Close the app and try again.</p>";
     return;
   }
   allStories = stories; allBooks = books;
-  downloaded = window.Offline ? await Offline.downloadedStoryIds() : new Set();
   const everything = [...books, ...stories.filter(s => !s.book_id)];
   const levels = [...new Set(everything.map(s => s.level))].sort();
   const tags = [...new Set(everything.flatMap(s => (s.tags || '').split(',').map(t => t.trim()).filter(Boolean)))].sort();

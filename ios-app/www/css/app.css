@@ -747,6 +747,9 @@ dialog.sheet[open] { display: flex; flex-direction: column; }
 .gx-note { margin: 6px 0 12px; padding: 10px 14px; border-radius: var(--radius-s); background: var(--surface-2); font-size: 14px; }
 .pick-list .info .zh { font-size: 18px; color: var(--ink); }
 
+.connect-form { display: flex; flex-direction: column; gap: 12px; }
+a.install-notice { display: block; color: var(--ink); }
+
 /* ============ fingers ============ */
 /* Apple asks for targets at least 44pt tall on a touch screen. */
 @media (pointer: coarse) {

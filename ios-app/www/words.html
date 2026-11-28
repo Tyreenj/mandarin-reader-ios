@@ -7,8 +7,12 @@
 <title>Vocabulary — Mandarin Reader</title>
 <!-- scripts first: the light/dark choice is applied before anything is drawn -->
 <script src="js/config.js"></script>
-<script src="js/offline.js"></script>
-<script>Config.guard(false);</script>
+<script src="js/local/store.js"></script>
+<script src="js/local/dict.js"></script>
+<script src="js/local/data.js"></script>
+<script src="js/local/files.js"></script>
+<script src="js/local/server.js"></script>
+<script src="js/local/backup.js"></script>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/icons.css">
 <link rel="stylesheet" href="css/writing.css">
@@ -254,7 +258,7 @@ async function renderWritingCard(box, w) {
 }
 
 fetch('/api/words/due').then(r => r.json()).then(words => { queue = words; renderCard(); })
-  .catch(() => { document.getElementById('reviewCard').innerHTML = "<p class=\"empty\">Can't reach your server, and your words haven't been saved on this device yet.</p>"; });
+  .catch(() => { document.getElementById('reviewCard').innerHTML = "<p class=\"empty\">Your words couldn't be opened. Close the app and try again.</p>"; });
 
 // ================= All words table + shared data =================
 let allWords = [];
@@ -595,41 +599,22 @@ byId('importBtn').addEventListener('click', async () => {
   await loadWords(); loadDecks();
 });
 
-// In the installed app a file is handed to the share sheet (Files, AirDrop, Anki…); in a browser it downloads.
-async function saveFile(buffer, name, type) {
-  const plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
-  if (plugins.Filesystem && plugins.Share) {
-    const data = new TextDecoder('utf-8', { ignoreBOM: true }).decode(buffer);
-    const { uri } = await plugins.Filesystem.writeFile({ path: name, data, directory: 'CACHE', encoding: 'utf8' });
-    try { await plugins.Share.share({ title: name, files: [uri] }); }
-    catch (e) { if (!/cancel/i.test(e.message || '')) throw e; }
-    return;
-  }
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([buffer], { type }));
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-}
 byId('exportBtn').addEventListener('click', async () => {
   const out = byId('exportResult'), format = byId('exportFormat').value, deck = byId('exportDeck').value;
   out.className = 'section-desc'; out.textContent = 'Preparing…';
   try {
-    if (await Offline.flush() === false && await Offline.pending()) throw new Error('Some changes haven’t synced yet. Connect to your server first.');
     const res = await fetch(`/api/words/export?format=${format}${deck ? `&deck_id=${deck}` : ''}`);
     if (!res.ok) throw new Error(await UI.detail(res, 'Could not export.'));
     const stamp = new Date().toISOString().slice(0, 10);
     const name = format === 'csv' ? `mandarin-words-${stamp}.csv` : `mandarin-anki-${stamp}.txt`;
-    await saveFile(await res.arrayBuffer(), name, format === 'csv' ? 'text/csv' : 'text/plain');
-    out.textContent = `Exported ${name}.`;
+    const content = new TextDecoder('utf-8', { ignoreBOM: true }).decode(await res.arrayBuffer());
+    const saved = await UI.saveFile(content, name, format === 'csv' ? 'text/csv' : 'text/plain');
+    out.textContent = saved ? `Exported ${name}.` : 'The file wasn’t saved anywhere.';
   } catch (e) { out.className = 'error'; out.textContent = e.message || 'Could not export.'; }
 });
 
 const wantedTab = new URLSearchParams(location.search).get('tab');
 if (wantedTab) { const b = document.querySelector(`.tab-btn[data-tab="${wantedTab}"]`); if (b) b.click(); }
-window.addEventListener('offline-synced', () => { loadWords(); loadDecks(); });
 </script>
 
 </body>

@@ -7,13 +7,13 @@
 <title>读中文</title>
 <!-- scripts first: the light/dark choice is applied before anything is drawn -->
 <script src="js/config.js"></script>
-<script src="js/offline.js"></script>
-<script>
-  // Launch router: server -> login -> dashboard
-  if (!Config.server) location.replace('server.html');
-  else if (!Config.token) location.replace('login.html');
-  else location.replace('dashboard.html');
-</script>
+<script src="js/local/store.js"></script>
+<script src="js/local/dict.js"></script>
+<script src="js/local/data.js"></script>
+<script src="js/local/files.js"></script>
+<script src="js/local/server.js"></script>
+<script src="js/local/backup.js"></script>
+<script>location.replace('dashboard.html');</script>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/icons.css">
 </head>

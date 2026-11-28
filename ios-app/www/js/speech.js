@@ -121,7 +121,7 @@
     const key = `${voice}|${text}`;
     if (!recent.has(key)) {
       const task = (async () => {
-        const saved = window.Offline && await Offline.audioGet(key);
+        const saved = await Store.audioGet(key);
         if (saved) return saved;
         const res = await window.apiSend('/api/tts', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice }),
@@ -132,7 +132,7 @@
           throw new Error(detail || 'The server voice failed.');
         }
         const blob = await res.blob();
-        if (window.Offline) Offline.audioPut(key, blob);
+        Store.audioPut(key, blob);
         return blob;
       })();
       task.catch(() => recent.delete(key));
@@ -180,10 +180,10 @@
   // Audio saved from earlier listening, for when the voice server isn't there. null if incomplete.
   async function savedAudio(text) {
     const voice = store.get('mr_tts_server_voice') || store.get('mr_tts_default');
-    if (!voice || !window.Offline) return null;
+    if (!voice) return null;
     const blobs = [];
     for (const part of pieces(text)) {
-      const blob = await Offline.audioGet(`${voice}|${part}`);
+      const blob = await Store.audioGet(`${voice}|${part}`);
       if (!blob) return null;
       blobs.push(blob);
     }

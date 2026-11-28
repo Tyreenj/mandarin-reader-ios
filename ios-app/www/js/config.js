@@ -1,6 +1,5 @@
-// Server address + session token storage, light/dark theme, route guard, and a fetch() shim that
-// sends every "/api/..." call to the user's Docker server with a Bearer token (through the
-// offline layer in offline.js). Loaded synchronously in <head> of every page, before anything else.
+// Your AI server's address and sign-in, light/dark theme, and a fetch() that answers every
+// "/api/..." request from the data on this device (js/local/). Loaded first, in <head> of every page.
 (function () {
   const K_SERVER = 'mr_server_url';
   const K_TOKEN = 'mr_token';
@@ -37,19 +36,6 @@
       return u.replace(/\/+$/, '');
     },
 
-    // Redirect to the right screen. isPublic = login/register pages.
-    guard(isPublic) {
-      if (!Config.server) { location.replace('server.html'); return; }
-      if (!isPublic && !Config.token) { location.replace('login.html'); }
-    },
-
-    logout() {
-      Config.token = '';
-      Config.username = '';
-      Theme.setCustom(null);
-      location.replace('login.html');
-    },
-
     banner(msg) {
       let el = document.getElementById('mr-net-banner');
       if (!el) {
@@ -64,14 +50,6 @@
     },
   };
   window.Config = Config;
-
-  // The Chinese serif font, loaded without holding up the page (iPads have Songti built in anyway).
-  const font = document.createElement('link');
-  font.rel = 'stylesheet';
-  font.media = 'print';
-  font.onload = () => { font.media = 'all'; };
-  font.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap';
-  document.head.appendChild(font);
 
   // ---------- appearance (light / dark / follow the system) ----------
   // The choice is per device. Custom colours come from the account settings: in dark mode only the
@@ -165,19 +143,13 @@
     let res;
     try { res = await nativeFetch(Config.server + path, init); }
     finally { clearTimeout(timer); }
-    // Expired/invalid session -> back to login (but not for the login/register calls themselves).
-    if (res.status === 401 && !path.startsWith('/api/auth/login') && !path.startsWith('/api/auth/register')) {
-      Config.token = '';
-      location.replace('login.html');
-      return new Promise(() => {});
-    }
     return res;
   }
 
   window.fetch = function (input, init) {
     if (typeof input !== 'string' || !input.startsWith('/api/')) return nativeFetch(input, init);
-    if (!Config.server) { location.replace('server.html'); return new Promise(() => {}); }
-    return window.Offline ? window.Offline.request(input, init || {}, send) : send(input, init || {});
+    return window.Local.request(input, init || {});
   };
+  // One request to your AI server (used only by js/local/server.js and the natural voice).
   window.apiSend = send;
 })();

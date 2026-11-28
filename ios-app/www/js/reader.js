@@ -764,8 +764,8 @@
       const result = await res.json();
       submit.textContent = 'Submitted';
       results.innerHTML = `
-        <h3>Score: ${Math.round(result.overall_score * 100)}%</h3>
-        ${result.results.map((r) => `<p class="${r.correct ? 'correct' : 'incorrect'}">Q${r.question_index + 1}: ${r.correct ? '✓' : '✗'} ${esc(r.feedback)}</p>`).join('')}`;
+        <h3>${result.marked === 0 ? 'Not marked' : `Score: ${Math.round(result.overall_score * 100)}%`}</h3>
+        ${result.results.map((r) => `<p class="${r.ungraded ? '' : r.correct ? 'correct' : 'incorrect'}">Q${r.question_index + 1}: ${r.ungraded ? '•' : r.correct ? '✓' : '✗'} ${esc(r.feedback)}</p>`).join('')}`;
     });
   }
 
@@ -784,13 +784,12 @@
     drawStatus(kind);
     try {
       const url = kind === 'analysis' ? `/api/stories/${storyId}/analyze` : `/api/quiz/${storyId}/generate${fresh ? '?new=true' : ''}`;
-      const res = await window.apiSend(url, { method: 'POST', signal });     // straight to the server, so it can be cancelled
+      const res = await fetch(url, { method: 'POST', signal });              // cancelled if you leave
       if (!res.ok) throw new Error(await UI.detail(res, 'The AI could not do that.'));
       show(kind, await res.json());
-      fetch(`/api/stories/${storyId}/ai`).catch(() => {});                   // keeps the offline copy current
     } catch (e) {
       if (signal.aborted) return false;
-      job.error = ['Failed to fetch', 'Load failed'].includes(e.message) ? "Can't reach your server." : e.message;
+      job.error = ['Failed to fetch', 'Load failed'].includes(e.message) ? "Can't reach your AI server." : e.message;
     }
     job.busy = false;
     drawStatus(kind);
@@ -804,9 +803,12 @@
     if (signal.aborted) return;
     const kinds = ['analysis', 'quiz'];
     if (saved) kinds.forEach((kind) => { if (saved[kind] && !jobs[kind].data) show(kind, saved[kind]); });
-    const offline = !saved || res.headers.get('X-MR-Offline');
-    if (offline) {
-      kinds.forEach((kind) => { if (!jobs[kind].data) jobs[kind].error = 'Connect to your server to write this.'; drawStatus(kind); });
+    if (kinds.every((kind) => jobs[kind].data)) { kinds.forEach(drawStatus); return; }
+    // Without the AI server (or Wi-Fi), say so once and leave a button to try again.
+    if (!Server.configured() || !(await Server.reachable())) {
+      if (signal.aborted) return;
+      const reason = Server.configured() ? 'Your AI server can’t be reached right now.' : 'Connect your AI server in Settings to write this.';
+      kinds.forEach((kind) => { if (!jobs[kind].data) jobs[kind].error = reason; drawStatus(kind); });
       return;
     }
     jobs.quiz.waiting = !jobs.quiz.data && !jobs.analysis.data;
@@ -874,7 +876,6 @@
   }
   load().catch((e) => {
     $('pageLabel').textContent = '';
-    text.innerHTML = `<p class="error">${esc(e.message === 'Failed to fetch' || e.message === 'Load failed'
-      ? "Can't reach your server, and this hasn't been downloaded for offline use." : e.message)}</p>`;
+    text.innerHTML = `<p class="error">${esc(e.message)}</p>`;
   });
 })();

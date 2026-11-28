@@ -284,6 +284,7 @@
   const plugin = () => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition) || null;
   const WebRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+  const NEEDS_NET = 'Speech recognition needs the internet here. “Check my tones” works without it.';
   // Each returns {stop(), cancel(), done: Promise<string[]>}.
   async function listenNative() {
     const sr = plugin();
@@ -313,8 +314,8 @@
       rec.onresult = (e) => { matches = [...e.results[0]].map((a) => a.transcript); };
       rec.onerror = (e) => {
         if (e.error === 'no-speech' || e.error === 'aborted') return;
-        reject(new Error(e.error === 'not-allowed' || e.error === 'service-not-allowed'
-          ? 'Microphone or speech recognition is blocked.' : 'Speech recognition failed (' + e.error + ').'));
+        reject(new Error(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Microphone or speech recognition is blocked.'
+          : e.error === 'network' ? NEEDS_NET : 'Speech recognition failed (' + e.error + ').'));
       };
       rec.onend = () => resolve(matches);
     });
@@ -460,7 +461,8 @@
           const value = await created.done.finally(() => clearTimeout(limit));
           if (mine === index && recorder === created) await finished(value);
         } catch (e) {
-          if (mine === index) UI.toast(e.name === 'NotAllowedError' ? 'Microphone permission was refused.' : e.message);
+          if (mine === index) UI.toast(e.name === 'NotAllowedError' ? 'Microphone permission was refused.'
+            : navigator.onLine === false && button.id === 'micBtn' ? NEEDS_NET : e.message);
         } finally {
           starting = false; session = null;
           if (button.isConnected) { button.classList.remove('recording'); button.innerHTML = label; }
@@ -468,7 +470,7 @@
       };
     }
     capture($('micBtn'), MIC, async () => (plugin() ? listenNative() : listenWeb()), async (matches) => {
-      if (!matches.length) { UI.toast("Didn't catch anything — try again a little louder."); return; }
+      if (!matches.length) { UI.toast(navigator.onLine === false ? NEEDS_NET : "Didn't catch anything — try again a little louder."); return; }
       const r = await compareSpeech(q.text, matches);
       if (r.correct) done(true, `<p>Heard: <span class="drill-prompt sentence">${esc(r.heard)}</span></p>${r.note ? `<p class="section-desc">${r.note}</p>` : ''}`);
       else done(false, `<p>Heard: ${esc(r.heard)}</p>${marked(cjkOnly(q.text), cjkOnly(r.heard))}`);
