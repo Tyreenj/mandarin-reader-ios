@@ -30,6 +30,12 @@ It lives only on the iPad, so:
 | Story analysis and quizzes (writing new ones), marking written answers | Reading saved analyses and quizzes, multiple choice marking |
 | Chat, “Explain sentence”, “Ask AI”, AI grammar exercises, finding stories in a text file | Library, EPUB and text import, reader, dictionary, reviews, grammar, drills, handwriting, progress |
 | The natural voice (sentences already played are kept) | The iPad's own Chinese voices |
+| **Talk** and narration (also need the [voice computer](../voice-server/README.md)) | |
+
+**Talk** is a spoken conversation: the microphone stays open, and starting to speak interrupts 小明.
+If it keeps interrupting itself, use headphones or turn off **Interrupt by talking** (then tap
+**Stop**). **Narration** (Settings) sends each story's text to your server once, so the voice computer
+can record it in the background.
 
 **Speak** in the speaking drill uses Apple's speech recognition, which may need the internet.
 **Check my tones** doesn't.
@@ -98,8 +104,9 @@ AltStore or SideStore can install the same .ipa.
   date in **Settings → This install**, warns on the home screen in the last two days and, with
   notifications on, reminds you the day before.
 - **Refresh or update over the top; don't delete the app.** Use the same Apple ID (and the same
-  bundle ID, if you changed it). Deleting the app erases what it saved on the iPad: downloads,
-  changes not yet synced, your voice setup and settings. Your words and books are on the server.
+  bundle ID, if you changed it). Deleting the app erases everything it saved on the iPad, including
+  your books, words, progress and settings. Your server holds no copy to restore from (narration
+  sends only story text and titles), so keep a backup (**Settings → Back up now**).
 - Apple allows 3 sideloaded apps at a time and 10 new app IDs per week.
 
 ## Building on a Mac instead (optional)
@@ -133,6 +140,8 @@ ios-app/
     js/local/files.js     EPUB and word-list import, export
     js/local/server.js    the only requests that reach your server: AI, voice, sign-in
     js/local/backup.js    back up, restore, copy from the server
+    js/local/narration.js sends stories to be narrated
+    js/talk.js            spoken conversation          (vad.js: hears when you start and stop)
     data/                 dictionary and built-in content (scripts/build_data.py)
     js/reader.js          paged reader, read-aloud     (speech.js, difficulty.js)
     js/drills.js          listening/speaking drills    (handwriting.js: writing pad)

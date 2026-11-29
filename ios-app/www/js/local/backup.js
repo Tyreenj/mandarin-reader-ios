@@ -60,6 +60,7 @@
     await Local.ready();
     const theme = (await Store.read('settings', {})).theme;
     Theme.setCustom(theme && Object.keys(theme).length ? theme : null);
+    window.dispatchEvent(new Event('library-changed'));
   }
 
   // The server's export, in the shape of a backup.

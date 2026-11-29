@@ -45,6 +45,7 @@ workflows:
           [ -d "$APP" ] || { echo "The app was not built: $APP is missing"; exit 1; }
           # An incomplete app would install and then show a blank screen, so check before packaging.
           for needed in App Info.plist capacitor.config.json public/index.html public/js/tones.js public/js/local/data.js \
+              public/talk.html public/js/talk.js public/js/vad.js public/js/local/narration.js \
               public/data/dict.txt public/data/words.txt public/data/content.json public/data/hanzi/00.json public/data/hanzi/ff.json \
               Assets.car Frameworks/Capacitor.framework; do
             [ -e "$APP/$needed" ] || { echo "Missing from the app: $needed"; exit 1; }

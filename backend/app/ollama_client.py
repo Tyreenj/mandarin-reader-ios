@@ -77,6 +77,39 @@ async def _generate_json(prompt: str, timeout: float = 120.0, temperature: float
             raise
 
 
+KEEP_LOADED = "20m"      # during a conversation the model shouldn't leave the graphics card between turns
+
+
+async def chat_stream(messages: list):
+    """Yields a reply in pieces as Ollama writes it. Closing the generator makes Ollama stop."""
+    cfg = get_config()
+    async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=5.0)) as client:
+        async with client.stream(
+            "POST", f"{cfg['host']}/api/chat",
+            json={"model": cfg["model"], "messages": messages, "stream": True, "keep_alive": KEEP_LOADED,
+                  "options": {"temperature": 0.7, "num_predict": 220}},
+        ) as resp:
+            resp.raise_for_status()
+            async for line in resp.aiter_lines():
+                if not line.strip():
+                    continue
+                data = json.loads(line)
+                if data.get("error"):
+                    raise RuntimeError(data["error"])
+                yield data.get("message", {}).get("content", "")
+                if data.get("done"):
+                    break
+
+
+async def load_model():
+    """Puts the model on the graphics card ahead of the first reply."""
+    cfg = get_config()
+    async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=5.0)) as client:
+        resp = await client.post(f"{cfg['host']}/api/generate",
+                                 json={"model": cfg["model"], "keep_alive": KEEP_LOADED})
+        resp.raise_for_status()
+
+
 async def analyze_story(title_zh: str, body_zh: str):
     prompt = f"""You are a Mandarin Chinese teacher preparing a graded reader analysis.
 Story title: {title_zh}

@@ -123,6 +123,8 @@
     return found;
   }
   const storyText = async (id) => (await Store.read(`text-${id}`, { body: '' })).body;
+  // Heard by narration.js, which tells the voice computer.
+  const libraryChanged = () => window.dispatchEvent(new Event('library-changed'));
   const newProgress = () => ({ status: 'unread', best_score: null, last_read_at: now(), scroll_position: 0 });
   const changeProgress = (id, change) => update('progress', {}, (all) => {
     const existed = !!all[id];
@@ -155,6 +157,7 @@
       id += 1;
     }
     await update('library', emptyLibrary(), (lib) => { lib.stories.push(...entries); });
+    libraryChanged();
     return entries.map((e) => e.id);
   }
   route('POST', /^\/api\/stories$/, async ({ body }) => ({ id: (await addStories([body], {}))[0] }));
@@ -165,6 +168,7 @@
   async function forget(ids) {
     await update('progress', {}, (all) => { ids.forEach((id) => delete all[id]); });
     for (const id of ids) { await Store.remove(`text-${id}`); await Store.remove(`ai-${id}`); }
+    libraryChanged();
   }
   route('DELETE', /^\/api\/stories\/(\d+)$/, async ({ m }) => {
     const found = await story(m[1]);
@@ -285,6 +289,7 @@
       lib.books.push({ id: bookId, title: parsed.title, author: parsed.author, level: bookLevel, tags, created_at: now() });
       lib.stories.push(...entries);
     });
+    libraryChanged();
     return { id: bookId, title: parsed.title, chapter_count: parsed.chapters.length };
   }
   route('DELETE', /^\/api\/books\/(\d+)$/, async ({ m }) => {

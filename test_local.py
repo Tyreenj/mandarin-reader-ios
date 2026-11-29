@@ -89,6 +89,16 @@ def voice_server(given) -> str:
     return url
 
 
+def voice_key(given) -> str:
+    """The secret voice-server/ asks for. One given with --voice-key is remembered."""
+    saved = DATA / "voice_key"
+    if given is None:
+        remembered = saved.read_text().strip() if saved.exists() else ""
+        return os.environ.get("VOICE_KEY") or remembered
+    saved.write_text(given.strip())
+    return given.strip()
+
+
 def voice_report(url: str) -> str:
     if not url:
         return "Natural voice: not set up (this computer's voices are used). See README."
@@ -132,6 +142,7 @@ def main() -> int:
                         help="Ollama address (a value saved in the app's Settings takes priority)")
     parser.add_argument("--model", default=os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"))
     parser.add_argument("--tts", help='address of the natural-voice server, e.g. 192.168.1.10 (remembered; "off" forgets it)')
+    parser.add_argument("--voice-key", help="the key shown by voice-server/setup-voice.bat (remembered)")
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
 
@@ -154,6 +165,7 @@ def main() -> int:
         OLLAMA_HOST=args.ollama,
         OLLAMA_MODEL=args.model,
         TTS_URL=tts,
+        VOICE_KEY=voice_key(args.voice_key),
     )
     threading.Thread(target=announce_when_ready, args=(args.port, args.lan, not args.no_browser, tts),
                      daemon=True).start()

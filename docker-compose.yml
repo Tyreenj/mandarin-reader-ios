@@ -14,8 +14,10 @@ services:
       - JWT_SECRET=${JWT_SECRET:-please-change-this-secret}
       - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
       - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:7b}
-      # Natural voice server (the "tts" service below, or one on another machine).
+      # Voice server: voice-server/ on another computer (setup-server.sh fills these in),
+      # or the "tts" service below.
       - TTS_URL=${TTS_URL:-http://tts:8880}
+      - VOICE_KEY=${VOICE_KEY:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped

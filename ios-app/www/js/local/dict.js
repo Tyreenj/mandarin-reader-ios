@@ -204,5 +204,5 @@
     return result;
   }
 
-  window.Dict = { load, loadMeanings, cut, lookup, wordPinyin, segmentStory, isWord: (w) => CJK_WORD.test(w) };
+  window.Dict = { load, loadMeanings, cut, lookup, wordPinyin, sentences, segmentStory, isWord: (w) => CJK_WORD.test(w) };
 })();

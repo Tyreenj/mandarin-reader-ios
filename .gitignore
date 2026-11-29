@@ -3,6 +3,7 @@
 /data/
 /data-local/
 .venv-local/
+/voice-server/data/
 
 __pycache__/
 *.pyc

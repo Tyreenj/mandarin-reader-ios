@@ -1,0 +1,4 @@
+# Added to CosyVoice's own requirements (see the Dockerfile).
+onnxruntime==1.18.0
+python-multipart==0.0.9
+opencc-python-reimplemented==0.1.7

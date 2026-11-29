@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Voice Studio</title>
+<style>
+  :root { --paper: #F2F0E6; --card: #FBFAF5; --ink: #22252B; --soft: #60656F; --line: #E0DCCF; --seal: #B23A2E; --jade: #4F7566; --field: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #111214; --card: #1A1C20; --ink: #ECEAE4; --soft: #A0A5B0; --line: #2D3036; --seal: #D2604F; --jade: #5D9780; --field: #25282E; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 4px; } h2 { margin: 32px 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  label { display: block; margin: 12px 0 0; font-weight: 600; } small { color: var(--soft); font-weight: 400; display: block; }
+  input, textarea, select { width: 100%; margin-top: 4px; padding: 9px 11px; font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 9px; }
+  input[type=range] { padding: 0; }
+  button { padding: 9px 15px; font: inherit; font-weight: 600; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+  button.primary { background: var(--seal); border-color: var(--seal); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .voices { display: flex; gap: 10px; flex-wrap: wrap; }
+  .voice { text-align: left; min-width: 160px; } .voice.selected { outline: 2px solid var(--seal); }
+  .badge { color: var(--jade); font-size: 12px; }
+  .status { color: var(--soft); min-height: 1.5em; margin-top: 8px; } .status.bad { color: var(--seal); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; } .bar span { display: block; height: 100%; background: var(--jade); }
+  .story { padding: 8px 0; border-bottom: 1px solid var(--line); } .story:last-child { border: 0; }
+  .story div:first-child { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+  audio { width: 100%; margin-top: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice Studio</h1>
+  <div id="serverState" class="status">Connecting…</div>
+
+  <section id="login" class="card" hidden>
+    <label>Voice key<small>Shown by setup-voice.bat, and in voice-server/.env</small><input id="keyInput" type="password" autocomplete="off"></label>
+    <div class="row"><button class="primary" id="keyButton">Open</button></div>
+  </section>
+
+  <div id="app" hidden>
+    <h2>Voices</h2>
+    <div class="voices" id="voiceList"></div>
+
+    <h2 id="editorTitle">Edit voice</h2>
+    <div class="card">
+      <label>Name<input id="name" maxlength="60"></label>
+      <label>Description<input id="description" maxlength="120" placeholder="e.g. Calm teacher"></label>
+
+      <label>Reference clip<small>The voice to copy: one person, no music, 5–15 seconds works best. Any audio file, or record here. Only use a voice you have permission to use.</small></label>
+      <audio id="referencePlayer" controls></audio>
+      <div class="row">
+        <input id="file" type="file" accept="audio/*,video/*" style="width:auto">
+        <button type="button" id="recordButton">Record</button>
+      </div>
+
+      <label>What the clip says<small>Exactly the words spoken in it. Not needed when a style is chosen below.</small><textarea id="transcript" rows="2"></textarea></label>
+      <div class="row"><button type="button" id="transcribeButton">Write it down for me</button></div>
+
+      <label>Style<select id="preset"></select></label>
+      <label>Style instruction<small>You can write your own in Chinese or English. Leave empty for the closest copy of the reference.</small><input id="style" maxlength="300"></label>
+
+      <label>Speed: <span id="speedValue">1.00</span>×<small>Away from 1.00, conversation replies start a little later.</small>
+        <input id="speed" type="range" min="0.5" max="1.5" step="0.05" value="1"></label>
+
+      <label>Try it<textarea id="sample" rows="2">你好！今天我们一起读一个有意思的故事吧。</textarea></label>
+      <div class="row">
+        <button type="button" id="previewButton">Preview</button>
+        <button type="button" class="primary" id="saveButton">Save</button>
+        <button type="button" id="useButton">Use this voice</button>
+        <button type="button" id="newButton">Save as a new voice</button>
+        <button type="button" id="deleteButton">Delete</button>
+      </div>
+      <audio id="previewPlayer" controls hidden></audio>
+      <div class="status" id="editorStatus" role="status"></div>
+    </div>
+
+    <h2>Narration</h2>
+    <div class="card">
+      <div id="narrationSummary">…</div>
+      <div class="row">
+        <button type="button" id="pauseButton">Pause</button>
+        <button type="button" id="retryButton">Retry failed sentences</button>
+        <button type="button" id="cleanupButton">Delete audio of old voice versions</button>
+      </div>
+      <div class="status" id="narrationStatus" role="status"></div>
+      <div id="stories"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const PRESETS = [
+  ['No style (closest copy)', ''],
+  ['Slow', '请用尽可能慢地语速说一句话。'], ['Fast', '请用尽可能快地语速说一句话。'],
+  ['Happy', '请非常开心地说一句话。'], ['Sad', '请非常伤心地说一句话。'], ['Angry', '请非常生气地说一句话。'],
+  ['Soft', 'Please say a sentence in a very soft voice.'], ['Loud', 'Please say a sentence as loudly as possible.'],
+  ['Sichuan dialect', '请用四川话表达。'], ['Northeastern dialect', '请用东北话表达。'], ['Cantonese', '请用广东话表达。'],
+  ['Shanghainese', '请用上海话表达。'], ['Shaanxi dialect', '请用陕西话表达。'], ['Tianjin dialect', '请用天津话表达。'],
+  ['Henan dialect', '请用河南话表达。'], ['Shandong dialect', '请用山东话表达。'], ['Hunan dialect', '请用湖南话表达。'],
+  ['Hubei dialect', '请用湖北话表达。'], ['Yunnan dialect', '请用云南话表达。'], ['Min Nan', '请用闽南话表达。'],
+  ['Cartoon pig', '我想体验一下小猪佩奇风格，可以吗？'], ['Robot', '你可以尝试用机器人的方式解答吗？'],
+];
+
+let key = '';
+try { key = localStorage.getItem('voice_key') || ''; } catch (e) {}
+const fromLink = new URLSearchParams(location.hash.slice(1)).get('key');
+if (fromLink) { key = fromLink; history.replaceState(null, '', location.pathname); }
+
+let voices = [], active = '', selected = '', recording = null, recorded = null;
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { ...options, headers: { ...(options.headers || {}), Authorization: 'Bearer ' + key } });
+  if (res.status === 401) { showLogin(); throw new Error('Wrong voice key.'); }
+  if (!res.ok) {
+    let detail = '';
+    try { detail = (await res.json()).detail; } catch (e) {}
+    throw new Error(typeof detail === 'string' && detail ? detail : `The server answered ${res.status}.`);
+  }
+  return res;
+}
+const asJson = (body) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const say = (message, bad) => { $('editorStatus').textContent = message; $('editorStatus').classList.toggle('bad', !!bad); };
+
+function showLogin() { $('login').hidden = false; $('app').hidden = true; }
+
+async function open() {
+  try { await loadVoices(); }
+  catch (e) { return; }
+  try { localStorage.setItem('voice_key', key); } catch (e) {}
+  $('login').hidden = true;
+  $('app').hidden = false;
+  refresh();
+}
+$('keyButton').onclick = () => { key = $('keyInput').value.trim(); open(); };
+$('keyInput').onkeydown = (e) => { if (e.key === 'Enter') $('keyButton').click(); };
+
+async function loadVoices(select) {
+  const data = await (await api('/voices')).json();
+  voices = data.voices; active = data.active;
+  const wanted = select || selected || active;
+  choose(voices.some((v) => v.id === wanted) ? wanted : active);
+}
+
+function drawList() {
+  $('voiceList').replaceChildren(...voices.map((v) => {
+    const button = document.createElement('button');
+    button.className = 'voice' + (v.id === selected ? ' selected' : '');
+    const name = document.createElement('div'); name.textContent = v.name;
+    const note = document.createElement('small'); note.textContent = v.description || v.id;
+    button.append(name, note);
+    if (v.id === active) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = '● In use'; button.append(b); }
+    button.onclick = () => choose(v.id);
+    return button;
+  }));
+}
+
+let referenceUrl = '';
+function showClip(blob) {
+  if (referenceUrl) URL.revokeObjectURL(referenceUrl);
+  referenceUrl = URL.createObjectURL(blob);
+  $('referencePlayer').src = referenceUrl;
+}
+
+async function choose(id) {
+  selected = id;
+  const v = voices.find((x) => x.id === id);
+  recorded = null; $('file').value = '';
+  $('name').value = v.name; $('description').value = v.description;
+  $('transcript').value = v.transcript; $('style').value = v.style;
+  $('speed').value = v.speed; $('speedValue').textContent = v.speed.toFixed(2);
+  $('preset').value = PRESETS.some((p) => p[1] === v.style) ? v.style : 'custom';
+  $('editorTitle').textContent = `Edit “${v.name}”`;
+  $('useButton').disabled = v.id === active;
+  $('previewPlayer').hidden = true;
+  say('');
+  drawList();
+  try { const clip = await (await api(`/voices/${id}/reference`)).blob(); if (selected === id) showClip(clip); } catch (e) {}
+}
+
+$('preset').innerHTML = PRESETS.map(([label, value]) => `<option value="${value}">${label}</option>`).join('') + '<option value="custom">Your own…</option>';
+$('preset').onchange = () => { if ($('preset').value !== 'custom') $('style').value = $('preset').value; };
+$('style').oninput = () => { $('preset').value = PRESETS.some((p) => p[1] === $('style').value) ? $('style').value : 'custom'; };
+$('speed').oninput = () => { $('speedValue').textContent = Number($('speed').value).toFixed(2); };
+
+const newClip = () => recorded || $('file').files[0] || null;
+$('file').onchange = () => { recorded = null; if ($('file').files[0]) showClip($('file').files[0]); };
+
+$('recordButton').onclick = async () => {
+  if (recording) { recording.stop(); return; }
+  if (!navigator.mediaDevices) { say('Recording only works when this page is opened as http://localhost on the voice computer.', true); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const parts = [];
+    recording = new MediaRecorder(stream);
+    recording.ondataavailable = (e) => parts.push(e.data);
+    recording.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      recorded = new File(parts, 'recording.webm', { type: recording.mimeType });
+      recording = null;
+      $('file').value = ''; $('recordButton').textContent = 'Record';
+      showClip(recorded);
+      say('Recorded. Use “Write it down for me”, check the text, then Preview or Save.');
+    };
+    recording.start();
+    $('recordButton').textContent = 'Stop recording';
+    say('Recording… speak for 5 to 15 seconds.');
+    const mine = recording;
+    setTimeout(() => { if (recording === mine) mine.stop(); }, 28000);
+  } catch (e) { say('The microphone could not be opened.', true); }
+};
+
+function form(extra) {
+  const data = new FormData();
+  for (const [name, value] of Object.entries({ name: $('name').value, description: $('description').value,
+    transcript: $('transcript').value, style: $('style').value, speed: $('speed').value, ...extra })) data.append(name, value);
+  if (newClip()) data.append('file', newClip(), newClip().name);
+  return data;
+}
+
+async function busy(button, message, work) {
+  button.disabled = true;
+  say(message);
+  try { await work(); }
+  catch (e) { say(e.message, true); }
+  button.disabled = false;
+}
+
+$('transcribeButton').onclick = () => busy($('transcribeButton'), 'Listening to the clip…', async () => {
+  const data = new FormData();
+  const clip = newClip() || await (await api(`/voices/${selected}/reference`)).blob();
+  data.append('file', clip, clip.name || 'reference.wav');
+  const result = await (await api('/voices/transcribe', { method: 'POST', body: data })).json();
+  if (!result.text) throw new Error('No speech was heard in that clip.');
+  $('transcript').value = result.text;
+  say('Check the text matches the clip exactly.');
+});
+
+$('previewButton').onclick = () => busy($('previewButton'), 'Speaking… (the first time loads the model)', async () => {
+  const res = await api('/preview', { method: 'POST', body: form({ text: $('sample').value, copy_from: newClip() ? '' : selected }) });
+  const player = $('previewPlayer');
+  if (player.src) URL.revokeObjectURL(player.src);
+  player.src = URL.createObjectURL(await res.blob());
+  player.hidden = false;
+  player.play().catch(() => {});
+  say('This is only a preview. Save to keep it.');
+});
+
+$('saveButton').onclick = () => busy($('saveButton'), 'Saving…', async () => {
+  const old = voices.find((v) => v.id === selected);
+  const saved = await (await api(`/voices/${selected}`, { method: 'PUT', body: form() })).json();
+  await loadVoices(saved.id);
+  say(saved.version !== old.version && saved.id === active ? 'Saved. Stories are now being narrated again with the new sound.' : 'Saved.');
+});
+
+$('newButton').onclick = () => busy($('newButton'), 'Saving a new voice…', async () => {
+  const old = voices.find((v) => v.id === selected);
+  const name = $('name').value === old.name ? old.name + ' copy' : $('name').value;
+  const saved = await (await api('/voices', { method: 'POST', body: form({ name, copy_from: newClip() ? '' : selected }) })).json();
+  await loadVoices(saved.id);
+  say('Created. Press “Use this voice” to switch to it.');
+});
+
+$('useButton').onclick = () => busy($('useButton'), 'Switching…', async () => {
+  await api('/voices/active', asJson({ id: selected }));
+  await loadVoices(selected);
+  say('In use. Conversation, read-aloud and narration now use this voice.');
+});
+
+$('deleteButton').onclick = () => {
+  if (!confirm('Delete this voice? Its audio can be removed afterwards under Narration.')) return;
+  busy($('deleteButton'), 'Deleting…', async () => {
+    await api(`/voices/${selected}`, { method: 'DELETE' });
+    selected = '';
+    await loadVoices();
+    say('Deleted.');
+  });
+};
+
+// ---------- narration ----------
+let paused = false;
+function size(bytes) { return bytes > 1e9 ? (bytes / 1e9).toFixed(2) + ' GB' : (bytes / 1e6).toFixed(1) + ' MB'; }
+async function refreshNarration() {
+  const n = await (await api('/narration')).json();
+  paused = n.paused;
+  const done = n.stories.reduce((s, x) => s + x.done, 0), total = n.stories.reduce((s, x) => s + x.total, 0);
+  const failed = n.stories.reduce((s, x) => s + x.failed, 0);
+  $('pauseButton').textContent = paused ? 'Resume' : 'Pause';
+  $('narrationSummary').textContent = `${done} of ${total} sentences narrated with “${n.voice.name}” · ${size(n.disk_bytes)} stored. ` +
+    (paused ? 'Paused.' : n.talking ? 'Waiting while you have a conversation.' : n.current ? `Now: ${n.current.title} (${n.current.sentence}/${n.current.total})`
+      : total === 0 ? 'Stories appear here after the app has synced them.' : done + failed >= total ? 'Up to date.' : 'Waiting for the graphics card.');
+  $('narrationStatus').textContent = failed ? `${failed} sentence(s) failed. ${n.error}` : '';
+  $('stories').replaceChildren(...n.stories.map((s) => {
+    const row = document.createElement('div'); row.className = 'story';
+    const head = document.createElement('div');
+    const title = document.createElement('span'); title.textContent = s.title || 'Untitled';
+    const count = document.createElement('span'); count.textContent = `${s.done}/${s.total}`;
+    head.append(title, count);
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const fill = document.createElement('span'); fill.style.width = (s.total ? (100 * s.done) / s.total : 100) + '%';
+    bar.append(fill); row.append(head, bar);
+    return row;
+  }));
+}
+$('pauseButton').onclick = async () => { await api('/narration/pause', asJson({ paused: !paused })); refreshNarration(); };
+$('retryButton').onclick = async () => { await api('/narration/retry', { method: 'POST' }); refreshNarration(); };
+$('cleanupButton').onclick = async () => {
+  const r = await (await api('/narration/cleanup', { method: 'POST' })).json();
+  await refreshNarration();
+  $('narrationStatus').textContent = `Freed ${size(r.freed_bytes)}.`;
+};
+
+async function refresh() {
+  if (!$('app').hidden) { try { await refreshNarration(); } catch (e) {} }
+}
+async function health() {
+  try {
+    const h = await (await fetch('/health')).json();
+    $('serverState').textContent = h.ready ? `Ready (${h.model}).` : h.status;
+    $('serverState').classList.remove('bad');
+  } catch (e) { $('serverState').textContent = "Can't reach the voice server."; $('serverState').classList.add('bad'); }
+}
+setInterval(() => { if (!document.hidden) { health(); refresh(); } }, 5000);
+health();
+if (key) open(); else showLogin();
+</script>
+</body>
+</html>

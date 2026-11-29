@@ -13,6 +13,7 @@
 <script src="js/local/files.js"></script>
 <script src="js/local/server.js"></script>
 <script src="js/local/backup.js"></script>
+<script src="js/local/narration.js"></script>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/icons.css">
 </head>
@@ -39,6 +40,15 @@
     <div class="setting-row"><span>Speed</span><select id="rateSelect" aria-label="Speed"><option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option><option value="1.2">1.2×</option></select></div>
     <div class="setting-row"><span id="voiceStatus" class="notif-status">Checking for the natural voice…</span>
       <button type="button" class="btn" id="voiceTestBtn"><i class="ic ic-speaker"></i>Test voice</button></div>
+  </div>
+
+  <h2 class="section-label" id="narration">Narration</h2>
+  <div class="group">
+    <div class="setting-row"><label><span>Narrate my stories automatically<small>Your voice computer records every story in the background, even when the app is closed. Conversations come first.</small></span><input type="checkbox" class="toggle" id="narrateToggle"></label></div>
+    <div class="setting-row"><span class="notif-status" id="narrationStatus" role="status">Checking…</span>
+      <span class="btn-row"><button type="button" class="btn hidden" id="narrationRetry">Retry</button><button type="button" class="btn hidden" id="narrationPause">Pause</button></span></div>
+    <div id="narrationList"></div>
+    <div class="setting-row hidden" id="studioRow"><span>Voice Studio<small>Change how the voice sounds, or copy a new one</small></span><a class="btn" id="studioLink" target="_blank" rel="noopener">Open</a></div>
   </div>
 
   <h2 class="section-label" id="data">Your data</h2>
@@ -97,7 +107,7 @@
 
   <h2 class="section-label" id="server">AI &amp; voice server</h2>
   <div class="notif-panel">
-    <p class="section-desc" style="margin:0">Only the AI (analysis, quizzes, chat, definitions) and the natural voice use your server. Everything else works with Wi-Fi off.</p>
+    <p class="section-desc" style="margin:0">Only the AI (analysis, quizzes, chat, definitions), spoken conversation, the natural voice and narration (which sends your stories' text to your server) use it. Everything else works with Wi-Fi off.</p>
     <div class="btn-row hidden" id="connectedRow"><span id="connectedText"></span><button type="button" id="disconnectBtn">Disconnect</button></div>
     <form id="connectForm" class="connect-form">
       <label class="field">Server address<input type="text" id="serverUrl" placeholder="http://192.168.1.50:8000" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" required></label>
@@ -311,6 +321,59 @@ document.getElementById('saveNotifBtn').addEventListener('click', async () => {
   $('rateSelect').value = String(Speech.rate);
   $('rateSelect').addEventListener('change', () => { Speech.rate = Number($('rateSelect').value); });
   $('voiceTestBtn').addEventListener('click', () => Speech.say(Speech.sample));
+})();
+
+// ================= Narration =================
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  let paused = false;
+  const quiet = () => ['narrationPause', 'narrationRetry'].forEach((id) => $(id).classList.add('hidden'));
+  async function refresh() {
+    if (!Server.configured()) { $('narrationStatus').textContent = 'Connect your server below to narrate stories.'; $('narrationList').innerHTML = ''; quiet(); return; }
+    const res = await fetch('/api/narration');
+    if (!res.ok) { $('narrationStatus').textContent = await UI.detail(res, 'Narration progress isn’t available.'); quiet(); return; }
+    const n = await res.json();
+    const list = Object.values(n.stories);
+    if (!n.available) {
+      $('narrationStatus').textContent = `${n.reason} ${list.length ? `${list.length} stor${list.length === 1 ? 'y is' : 'ies are'} waiting.` : ''}`;
+      $('narrationList').innerHTML = ''; quiet(); return;
+    }
+    paused = n.paused;
+    const finished = list.filter((s) => s.delivered && s.done >= s.total).length;
+    const failed = list.reduce((sum, s) => sum + s.failed, 0);
+    $('narrationStatus').textContent = `${finished} of ${list.length} narrated${n.voice ? ` in “${n.voice.name}”` : ''}. ` +
+      (paused ? 'Paused.' : n.talking ? 'Waiting for your conversation to end.' : n.current ? `Now: ${n.current.title}.` : '') +
+      (failed ? ` ${failed} sentence(s) failed.` : '');
+    $('narrationPause').textContent = paused ? 'Resume' : 'Pause';
+    $('narrationPause').classList.remove('hidden');
+    $('narrationRetry').classList.toggle('hidden', !failed);
+    const waiting = list.filter((s) => !s.delivered || s.done < s.total).sort((a, b) => b.done / (b.total || 1) - a.done / (a.total || 1));
+    $('narrationList').innerHTML = waiting.slice(0, 8).map((s) => `<div class="setting-row narration-row"><span>${esc(s.title || 'Untitled')}<small>${
+      s.delivered ? `${s.done} of ${s.total} sentences` : 'Waiting to be sent'}</small></span><div class="progress-bar"><span style="width:${
+      s.total ? Math.round((100 * s.done) / s.total) : 0}%"></span></div></div>`).join('') +
+      (waiting.length > 8 ? `<div class="setting-row"><span class="notif-status">and ${waiting.length - 8} more</span></div>` : '');
+  }
+  const safely = () => refresh().catch(() => { $('narrationStatus').textContent = 'Narration progress isn’t available.'; });
+  $('narrateToggle').checked = Narration.enabled();
+  $('narrateToggle').addEventListener('change', () => { Narration.enabledSetting = $('narrateToggle').checked; setTimeout(safely, 1500); });
+  $('narrationPause').addEventListener('click', async () => {
+    const res = await post('/api/narration/pause', { paused: !paused });
+    if (!res.ok) UI.toast(await UI.detail(res, 'That did not work.'));
+    safely();
+  });
+  $('narrationRetry').addEventListener('click', async () => { await post('/api/narration/retry'); safely(); });
+  document.addEventListener('DOMContentLoaded', () => {
+    safely();
+    setInterval(() => { if (!document.hidden) safely(); }, 6000);
+    if (Server.configured()) {
+      Speech.serverInfo(true).then((info) => {
+        if (!info.studio) return;
+        $('studioLink').href = info.studio;
+        $('studioRow').classList.remove('hidden');
+      });
+    }
+  });
 })();
 
 // ================= Your data =================

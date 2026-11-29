@@ -9,6 +9,7 @@
     ['drills', 'Drills', 'headphones'],
     ['grammar', 'Grammar', 'grammar'],
     ['chat', 'Chat', 'chat'],
+    ['talk', 'Talk', 'mic'],
     ['stats', 'Progress', 'chart'],
   ];
   const TABS = ['dashboard', 'catalogue', 'words', 'drills'];      // the rest sit under "More"

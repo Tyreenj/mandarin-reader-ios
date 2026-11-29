@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Talk — Mandarin Reader</title>
+<!-- scripts first: the light/dark choice is applied before anything is drawn -->
+<script src="js/config.js"></script>
+<script src="js/local/store.js"></script>
+<script src="js/local/dict.js"></script>
+<script src="js/local/data.js"></script>
+<script src="js/local/files.js"></script>
+<script src="js/local/server.js"></script>
+<script src="js/local/backup.js"></script>
+<script src="js/local/narration.js"></script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<script src="js/shell.js"></script>
+<main class="page">
+
+<div class="container chat-container" id="talk" data-state="idle">
+  <div class="page-head">
+    <div><h1>Talk</h1><p class="page-sub">A spoken conversation with 小明. Interrupt whenever you like.</p></div>
+    <select id="talkLevel" aria-label="Level">
+      <option value="HSK1">HSK1</option><option value="HSK2">HSK2</option><option value="HSK3">HSK3</option>
+      <option value="HSK4">HSK4</option><option value="HSK5">HSK5</option><option value="HSK6">HSK6</option>
+    </select>
+  </div>
+  <input type="text" id="talkTopic" class="talk-topic" maxlength="200" aria-label="Topic or situation" placeholder="Topic or situation (optional), e.g. ordering food">
+  <div class="chat-toggles">
+    <label class="notif-toggle-row"><input type="checkbox" class="toggle" id="talkPinyin"> Show pinyin</label>
+    <label class="notif-toggle-row" title="Turn off if 小明 keeps interrupting itself"><input type="checkbox" class="toggle" id="talkInterrupt"> Interrupt by talking</label>
+    <label class="notif-toggle-row"><input type="checkbox" class="toggle" id="talkOpens"> 小明 starts</label>
+    <label class="notif-toggle-row">Reply after
+      <select id="talkPause" aria-label="Pause before replying">
+        <option value="700">a short pause</option><option value="1000">a pause</option><option value="1600">a long pause</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="chat-window" id="talkWindow">
+    <p class="empty">Press Start and speak. Headphones work best, but aren’t required.</p>
+  </div>
+
+  <div class="talk-bar">
+    <div class="talk-meter" aria-hidden="true"><span id="level"></span></div>
+    <p class="notif-status" id="talkStatus" role="status">Ready.</p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary btn-large" id="startBtn"><i class="ic ic-mic"></i>Start conversation</button>
+      <span class="btn-row hidden" id="callButtons">
+        <button type="button" class="btn btn-large" id="stopBtn"><i class="ic ic-stop"></i>Stop</button>
+        <button type="button" class="btn btn-large" id="muteBtn">Mute</button>
+        <button type="button" class="btn btn-danger btn-large" id="endBtn">End</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+</main>
+<script src="js/speech.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/common.js"></script>
+<script src="js/vad.js"></script>
+<script src="js/talk.js"></script>
+</body>
+</html>

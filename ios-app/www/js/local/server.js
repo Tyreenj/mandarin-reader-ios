@@ -54,6 +54,22 @@
   route('GET', /^\/api\/settings\/ai$/, relay);
   route('POST', /^\/api\/settings\/ai$/, relay);
 
+  // Voice conversation and background narration.
+  const pass = async ({ body, init, path }) => {
+    const method = (init.method || 'GET').toUpperCase();
+    const request = method === 'GET' || method === 'DELETE' ? { method }
+      : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    return (await call(path, Object.assign(request, { signal: init.signal }), 30000)).json();
+  };
+  route('GET', /^\/api\/narration$/, pass);
+  route('PUT', /^\/api\/narration\/stories$/, pass);
+  route('POST', /^\/api\/narration\/(forget|pause|retry)$/, pass);
+  route('POST', /^\/api\/tts\/voice$/, pass);
+  route('POST', /^\/api\/voice\/session$/, pass);
+  // A reply arrives piece by piece, so the response itself is handed on (no time limit; the screen
+  // cancels it to interrupt).
+  route('POST', /^\/api\/voice\/turn$/, ({ body, init }) => call('/api/voice/turn', post(body, init.signal)));
+
   // ---------- the AI, with what's on this device ----------
   route('POST', /^\/api\/stories\/(\d+)\/analyze$/, async ({ m, init }) => {
     const story = await Local.story(m[1]);
@@ -90,7 +106,8 @@
         let graded = null;
         if (!unavailable) {
           try { graded = await ask('/api/ai/grade', { question: q.question || '', model_answer: q.model_answer || '', answer: answer.answer }); }
-          catch (e) { if (e.status !== 503) throw e; unavailable = e.message; }
+          // 503: your server can't be used. 502: it can, but Ollama failed or its answer couldn't be read.
+          catch (e) { if (e.status !== 502 && e.status !== 503) throw e; unavailable = e.message; }
         }
         if (!graded) {
           results.push({ question_index: answer.question_index, correct: false, score: 0, ungraded: true,

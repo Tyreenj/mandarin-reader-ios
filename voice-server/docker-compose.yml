@@ -1,0 +1,30 @@
+# The voice computer (NVIDIA graphics card). Easiest: double-click setup-voice.bat.
+services:
+  voice:
+    build: .
+    image: mandarin-reader-voice
+    container_name: mandarin-reader-voice
+    ports:
+      - "${VOICE_PORT:-8880}:8880"
+    environment:
+      # Shared secret: the Mandarin Reader server (and the Voice Studio) must present it.
+      - VOICE_KEY=${VOICE_KEY:?Run setup-voice.bat, or set VOICE_KEY in .env}
+      # Half precision uses less graphics memory. Set 0 if the voice sounds wrong.
+      - VOICE_FP16=${VOICE_FP16:-0}
+      # Seconds without work before the models leave the graphics card (0 = never).
+      - VOICE_IDLE_UNLOAD=${VOICE_IDLE_UNLOAD:-600}
+      - VOICE_ENGINE=${VOICE_ENGINE:-cosyvoice}
+    volumes:
+      - ./data:/data            # your voices and the narration, visible in this folder
+      - models:/models          # downloaded models (about 7 GB)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  models:

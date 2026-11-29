@@ -1,0 +1,7 @@
+# Versions that must hold while installing everything else.
+setuptools<70          # pyworld and lightning still import pkg_resources
+Cython<3.1
+numpy==1.26.4
+torch==2.3.1
+torchaudio==2.3.1
+ruamel.yaml<0.19       # newer releases break HyperPyYAML 1.2

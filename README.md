@@ -21,8 +21,9 @@ exercises via your own Ollama instance.
   said against the tone you were aiming for. It runs on the device, for words of up to 4 characters.
 - **Handwriting in reviews**: some review cards ask you to write the word.
 - **Everything on the iPad**: the app keeps your books, words and progress itself and works with
-  Wi-Fi off; this server is only needed for the AI and the natural voice. Back up and restore in
-  the app's Settings.
+  Wi-Fi off; your own computers are only needed for the AI, conversation, the natural voice and
+  narration. Back up and restore in the app's Settings.
+- **Talk**: a spoken, interruptible conversation (needs the second computer below).
 - **Import & export** vocabulary: word lists (e.g. HSK), Anki text files, CSV backup.
 - **Dark mode** (automatic or manual).
 
@@ -71,9 +72,23 @@ connects to this Docker server only for the AI and the natural voice (set up in 
 Settings). The web UI keeps working too. The app adds an Apple Pencil **handwriting practice mode**
 with animated stroke order and stroke-by-stroke checking, with the stroke data built in.
 
-## Natural voice (optional, NVIDIA GPU)
+## Voice conversation and narration (second computer, CosyVoice3)
 
-Read-aloud can use a neural voice from your own server:
+With a second computer that has an NVIDIA card, [`voice-server/`](voice-server/README.md) adds:
+
+- **Talk** (new screen): a spoken conversation you can interrupt just by speaking. Ollama on your
+  server writes the replies; the voice computer hears you and speaks them.
+- **Narration**: every story and book you add is recorded in the background and stored on the voice
+  computer, even when the app is closed. Conversations take priority.
+- **Voice Studio**: a web page to copy a voice from a short clip and set its style and speed.
+
+Set up: double-click `voice-server\setup-voice.bat` on the voice computer, then run the command it
+prints (`./setup-server.sh …`) on the server. Full steps: [voice-server/README.md](voice-server/README.md).
+To send narration, the app sends your stories' text to your server (turn off in Settings → Narration).
+
+## Natural voice on one computer (older option, read-aloud only)
+
+Read-aloud can instead use a neural voice on the server itself:
 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-2.0), with five Chinese speakers.
 Without it the app uses the iPad's built-in voice.
 
@@ -194,7 +209,9 @@ excerpts you own, other public-domain texts, etc.
 ```
 mandarin-reader/
   docker-compose.yml
-  tts-server/              Optional natural voice (Qwen3-TTS)
+  setup-server.sh          Sets up/updates the server and points it at the voice computer
+  voice-server/            Voice computer: CosyVoice3, speech recognition, narration, Voice Studio
+  tts-server/              Older optional natural voice (Qwen3-TTS)
   backend/
     app/
       main.py           FastAPI app + router wiring
@@ -202,6 +219,8 @@ mandarin-reader/
       dictionary.py       CC-CEDICT + jieba segmentation
       srs.py             Spaced-repetition scheduler
       ollama_client.py    Prompts for analysis/quiz/grammar/explanations
+      conversation.py     A spoken turn: your words -> Ollama -> speech, sentence by sentence
+      narration_sync.py   Passes the app's stories to the voice computer
       epub.py             EPUB -> chapters of plain text
       word_import.py      Word list / Anki / CSV import
       access.py           Who can see which story

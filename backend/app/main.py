@@ -9,9 +9,10 @@ from .database import Base, engine, ensure_columns
 from .routers import (
     pages, api_auth, api_stories, api_words, api_quiz, api_grammar,
     api_settings, api_decks, api_stats, api_chat, api_push, api_hanzi, api_books, api_tts,
-    api_ai, api_export,
+    api_ai, api_export, api_voice, api_narration,
 )
 from .seed import seed_if_empty
+from . import narration_sync
 
 Base.metadata.create_all(bind=engine)
 ensure_columns()
@@ -80,13 +81,19 @@ app.include_router(api_books.router)
 app.include_router(api_tts.router)
 app.include_router(api_ai.router)
 app.include_router(api_export.router)
+app.include_router(api_voice.router)
+app.include_router(api_narration.router)
+
+
+_loops = []
 
 
 @app.on_event("startup")
-def on_startup():
+async def on_startup():
     seed_if_empty()
     import asyncio
-    asyncio.create_task(_notification_loop())
+    _loops.append(asyncio.create_task(_notification_loop()))
+    _loops.append(asyncio.create_task(narration_sync.run()))
 
 
 async def _notification_loop():

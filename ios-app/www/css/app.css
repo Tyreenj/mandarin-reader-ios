@@ -665,6 +665,21 @@ dialog.sheet[open] { display: flex; flex-direction: column; }
 .chat-window.hide-pinyin .chat-pinyin { display: none; }
 .chat-window.hide-english .chat-en { display: none; }
 
+/* ============ talk (spoken conversation) ============ */
+.talk-topic { width: 100%; margin-bottom: 10px; }
+.talk-line { display: flex; flex-direction: column; }
+.talk-line.unheard { opacity: 0.4; }
+.talk-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 12px; }
+.talk-bar p { margin: 0; text-align: center; }
+.talk-bar .btn-row { justify-content: center; }
+.talk-meter { width: min(320px, 100%); height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.talk-meter span { display: block; width: 0; height: 100%; background: var(--ink-soft); transition: width 0.08s linear; }
+#talk[data-state="listening"] .talk-meter span, #talk[data-state="hearing"] .talk-meter span { background: var(--jade); }
+#talk[data-state="speaking"] .talk-meter span { background: var(--amber); }
+#talk[data-state="hearing"] .talk-meter { box-shadow: 0 0 0 3px var(--jade-soft); }
+
+.narration-row .progress-bar { width: min(180px, 40%); }
+
 /* ============ stats ============ */
 .chart-wrap { max-width: 860px; padding: 20px; background: var(--paper-raised); border: 1px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--shadow); }
 

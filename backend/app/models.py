@@ -1,6 +1,6 @@
 import datetime as dt
 from sqlalchemy import (
-    Column, Integer, String, Text, DateTime, ForeignKey, Float, Boolean, JSON
+    Column, Integer, String, Text, DateTime, ForeignKey, Float, Boolean, JSON, UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 from .database import Base
@@ -138,6 +138,20 @@ class UserSettings(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False)
     theme_json = Column(JSON, default=dict)
+
+
+class NarrationStory(Base):
+    """A story from the app's library that the voice computer should narrate. The app keeps its own
+    library, so it sends the sentences here; narration_sync.py passes them on."""
+    __tablename__ = "narration_stories"
+    __table_args__ = (UniqueConstraint("user_id", "key"),)
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    key = Column(String(64), nullable=False, index=True)     # made from the sentences
+    title = Column(String(300), default="")
+    sentences = Column(JSON, nullable=False)
+    created_at = Column(DateTime, default=now)
 
 
 class GrammarPoint(Base):
