@@ -80,7 +80,11 @@
       root.dataset.theme = dark ? 'dark' : 'light';
       // Takes effect before any stylesheet has loaded, so a new page never flashes the other theme.
       root.style.colorScheme = dark ? 'dark' : 'light';
-      root.style.backgroundColor = dark ? '#111214' : (custom.paper || '#F2F0E6');
+      const paper = dark ? '#111214' : (custom.paper || '#F2F0E6');
+      root.style.backgroundColor = paper;
+      // The app uses the same colour behind the page, so nothing else shows between screens.
+      const kept = prefs();
+      if (kept) kept.set({ key: 'mr_paper', value: paper });
       SURFACES.concat(ACCENTS).forEach((key) => {
         const prop = '--' + key.replace('_', '-');
         const value = custom[key];

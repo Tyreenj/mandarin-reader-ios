@@ -1,4 +1,5 @@
 import UIKit
+import WebKit
 import Capacitor
 
 @UIApplicationMain
@@ -8,7 +9,38 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         recordSigningExpiry()
+        // The pages save their background colour (js/config.js); this hears about each change.
+        NotificationCenter.default.addObserver(self, selector: #selector(matchPageColour),
+                                               name: UserDefaults.didChangeNotification, object: nil)
+        // Capacitor puts back its own setting when the first screen has loaded, so apply ours after that too.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.matchPageColour() }
         return true
+    }
+
+    // While one screen gives way to the next, the web view's own background shows. Left alone that is
+    // black in dark mode, which looks like a flash, so give it the colour of the pages.
+    @objc private func matchPageColour() {
+        DispatchQueue.main.async {
+            guard let webView = (self.window?.rootViewController as? CAPBridgeViewController)?.webView else { return }
+            let saved = UserDefaults.standard.string(forKey: "CapacitorStorage.mr_paper") ?? ""
+            let colour = self.colour(fromHex: saved) ?? UIColor { traits in
+                // Before any page has said: the standard light and dark page colours.
+                traits.userInterfaceStyle == .dark
+                    ? UIColor(red: 17 / 255, green: 18 / 255, blue: 20 / 255, alpha: 1)
+                    : UIColor(red: 242 / 255, green: 240 / 255, blue: 230 / 255, alpha: 1)
+            }
+            webView.isOpaque = false
+            webView.backgroundColor = colour
+            webView.scrollView.backgroundColor = colour
+            webView.underPageBackgroundColor = colour
+            self.window?.backgroundColor = colour
+        }
+    }
+
+    private func colour(fromHex hex: String) -> UIColor? {
+        guard hex.count == 7, hex.hasPrefix("#"), let value = UInt32(hex.dropFirst(), radix: 16) else { return nil }
+        return UIColor(red: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
+                       blue: CGFloat(value & 0xFF) / 255, alpha: 1)
     }
 
     // A sideloaded app stops opening when its signing profile runs out (7 days with a free Apple
@@ -44,7 +76,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        matchPageColour()
     }
 
     func applicationWillTerminate(_ application: UIApplication) {

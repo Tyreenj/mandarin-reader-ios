@@ -12,6 +12,9 @@ RUN git clone https://github.com/FunAudioLLM/CosyVoice.git /opt/CosyVoice \
 
 ENV PIP_NO_CACHE_DIR=1 PIP_DEFAULT_TIMEOUT=120 PIP_DISABLE_PIP_VERSION_CHECK=1
 
+# The image's older pip rejects a package that PyTorch's index needs ("inconsistent Name").
+RUN pip install pip==24.0
+
 # Some of CosyVoice's older packages need these exact kinds of tools to build and run.
 COPY constraints.txt /tmp/constraints.txt
 RUN pip install -c /tmp/constraints.txt setuptools wheel Cython numpy
