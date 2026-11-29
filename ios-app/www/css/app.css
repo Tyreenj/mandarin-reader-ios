@@ -56,12 +56,6 @@
 }
 @media (pointer: coarse) { :root { --control: 44px; } }
 
-/* ============ moving between screens ============ */
-/* Keeps the old screen up until the new one is ready, then swaps them at once (iPadOS 18.2 and
-   later; older versions ignore this). */
-@view-transition { navigation: auto; }
-::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-
 /* ============ base ============ */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }

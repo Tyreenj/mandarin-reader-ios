@@ -6,6 +6,7 @@ import Capacitor
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     var window: UIWindow?
+    private let screenCover = ScreenCover()
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         recordSigningExpiry()
@@ -17,11 +18,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return true
     }
 
-    // While one screen gives way to the next, the web view's own background shows. Left alone that is
-    // black in dark mode, which looks like a flash, so give it the colour of the pages.
+    // Sets up the web view: its own background gets the colour of the pages (left alone it is black in
+    // dark mode), and changes of screen are covered (ScreenCover, below).
     @objc private func matchPageColour() {
         DispatchQueue.main.async {
             guard let webView = (self.window?.rootViewController as? CAPBridgeViewController)?.webView else { return }
+            self.screenCover.watch(webView)
             let saved = UserDefaults.standard.string(forKey: "CapacitorStorage.mr_paper") ?? ""
             let colour = self.colour(fromHex: saved) ?? UIColor { traits in
                 // Before any page has said: the standard light and dark page colours.
@@ -96,4 +98,45 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+}
+
+// Every screen of the app is a page of its own, and while the next one loads there is nothing to
+// show, which looks like a flash. So when a page starts to load, a picture of the screen being left
+// is laid over the web view, and taken away once the new page has had a moment to draw.
+final class ScreenCover {
+    private weak var webView: WKWebView?
+    private var observation: NSKeyValueObservation?
+    private var picture: UIView?
+    private var change = 0          // counts changes of screen, so an old timer can't uncover a newer one
+
+    func watch(_ webView: WKWebView) {
+        guard webView !== self.webView else { return }
+        self.webView = webView
+        // Told the moment loading starts, while the old screen is still there to be pictured.
+        observation = webView.observe(\.isLoading) { [weak self] view, _ in
+            guard let self = self else { return }
+            if view.isLoading { self.cover(view) } else { self.uncover(after: 0.2) }
+        }
+    }
+
+    private func cover(_ webView: WKWebView) {
+        change += 1
+        // If one load follows straight after another, keep the picture of the last complete screen.
+        if picture == nil, let taken = webView.snapshotView(afterScreenUpdates: false) {
+            taken.frame = webView.bounds
+            taken.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            webView.addSubview(taken)
+            picture = taken
+        }
+        uncover(after: 3)           // never leave the picture up if a page fails to finish loading
+    }
+
+    private func uncover(after seconds: TimeInterval) {
+        let current = change
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            guard let self = self, self.change == current else { return }
+            self.picture?.removeFromSuperview()
+            self.picture = nil
+        }
+    }
 }
